@@ -41,7 +41,7 @@ Rebuild check: `tools/setup-fonts.sh`, then run each generator on a copy.
 
 ## 2. Harness results (current files)
 
-52 checks run, **10 fail**. All data → PDF consistency checks pass. The failures are design and page-numbering problems.
+59 checks run, **10 fail**. All data → PDF consistency checks pass. The failures are design and page-numbering problems.
 
 ### Model integrity: all pass
 For all three books, the printed outcome amounts, stars, all 18 route-table cells and the route narratives match the source data.
