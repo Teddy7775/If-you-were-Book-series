@@ -1,4 +1,4 @@
-# P8: cover and interior art (ART_STYLE = match-interior), awaiting decision
+# P8: cover and interior art (ART_STYLE = match-interior), in progress
 
 Status: **not finalized.** The covers are unchanged. P8 asks for a contact
 sheet before anything is finalized; it's in `docs/P8-contact-sheet.png`.
@@ -25,3 +25,21 @@ B. **Redraw the three covers with an image model.** Use image-to-image with the 
    - Risk: identity drift, which needs review and maybe a retry.
    - AI disclosure is already in both listings and stays as it is.
 C. **Leave the covers and accept the mismatch.** Many KDP activity books pair a colour cover with line-art interiors. The doc calls this a defect, though, and it's yours to overrule.
+
+## AI redraw (approved 17 Dec 2026), Kling image-to-image, model kling-image-o1
+
+12 credits spent so far, out of about 17,900.
+
+**Round 1: full redraw** (current art for content, interior spot art for style; 2 variants each).
+- The style matched the interior.
+- **Every variant lightened the Black characters' skin**, even though each prompt named their skin tone. All 6 were rejected. See `P8-ai-round1.png`.
+
+**Round 2: colour the round-1 line art** (the chosen line art plus the original as colour reference).
+- **CEO, variant 2: accepted as a candidate.**
+  - Ink engraving with colour on the characters and the marble run; the background stays as ink on white.
+  - The girl's skin, curls and expression match the original.
+  - The boy's skin is left as paper white, while his hair, glasses and shirt match.
+  - Saved as `P8-candidates/ceo-ink-spot-colour.jpg` (2496x1664, about 365 dpi in the cover slot). Mock-up: `P8-ceo-cover-mock.png`.
+- **Millionaire and President: both variants failed.** The model copied the original painting instead of colouring the line art, so the style change was lost.
+
+No cover file has been replaced yet.
