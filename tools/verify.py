@@ -61,10 +61,11 @@ class Book:
             self._step = lambda n, b, x: m.value(n, b, x)
             self._sim = lambda r: m.sim(''.join(map(str, r)))
             self.bill = lambda n: 1000 if n % 5 == 0 else 0
-            # Board: "Finish with more cash than you started with and earn
-            # at least 40 trust points."  (prose only, CEO p.2)
-            self.win = lambda cash, pts: cash > 10000 and pts >= 40
-            self.win_text = 'cash > $10,000 and trust >= 40'
+            # Targets and trust gates live in check.py (since P4).
+            T = m.TARGET
+            self.gates = dict(m.GATES)
+            self.win = lambda cash, pts: cash >= T[0] and pts >= T[1]
+            self.win_text = f'cash >= ${T[0]:,} and trust >= {T[1]}'
             self.money_fmt = lambda v: f'${v:,}'
         else:
             m = load_module(name, 'model.py')
@@ -97,6 +98,7 @@ class Book:
             self.win_text = self.win_text.format(*T)
             self.money_fmt = lambda v: f'{v:,}'
         self.savings = getattr(self, 'savings', None)
+        self.gates = getattr(self, 'gates', {})
         assert len(self.D) == 30, f'{name}: expected 30 days, got {len(self.D)}'
 
     def step(self, n, b, x):
@@ -108,6 +110,8 @@ class Book:
         v, s = self.step(n, b, x)
         cash += v - self.bill(n)
         pts += s
+        if n in self.gates and pts >= self.gates[n][0]:
+            cash += self.gates[n][1]
         if self.savings:
             R, _, fee, dep, dday, rday = self.savings
             if n == 1:
@@ -354,6 +358,16 @@ def verify(book, R):
     R.check(not book.win(*pmax),
             f'points-max route misses the money target: best {book.points_name} {pmax[1]} '
             f'with {book.money_fmt(pmax[0])}')
+    if book.gates:
+        gates, book.gates = book.gates, {}
+        nogate = sweep(book)
+        book.gates = gates
+        best = max((c for (c, p), k in nogate.items() if p >= book.mod.TARGET[1]), default=None)
+        R.check(best is not None and not book.win(best, book.mod.TARGET[1]),
+                f'trust gates decide the game: without them the best route with enough '
+                f'trust reaches only {book.money_fmt(best)}, so every winner needs a bonus')
+        R.info('gates: ' + ', '.join(f'Day {d} needs {t} trust for +${b:,}'
+                                     for d, (t, b) in sorted(gates.items())))
     states, lows = explore(book)
     R.check(min(lows) >= 0, f'spendable cash never stays below zero: lowest '
             f'{book.money_fmt(min(lows))} (day {lows.index(min(lows)) + 1})')

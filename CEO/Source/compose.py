@@ -58,14 +58,14 @@ start(2,'THE STORY','The last roll of paper')
 p(611,'Jo’s grandfather printed the town newspaper here. Now the presses are gone. All he left behind was a roll of paper, a box of marbles and a pencil line on the wall showing how tall Jo was at seven.',13)
 p(508,'“Listen,” Jo says. A marble rattles down a cardboard tube and drops into a coffee tin. Two kids outside press their noses to the window. “Can we try?”',13)
 p(408,'You have a month to make this place work. As chief executive officer, or CEO, you make the final calls. Jo builds the games with you. The neighborhood decides whether to come back.',13)
-spot(4,57,181,98);spot(5,179,181,98);p(255,'Your board sets two goals. Finish with more cash than you started with and earn at least 40 trust points.',12,303,249)
+spot(4,57,181,98);spot(5,179,181,98);p(255,f'Your board sets two goals. Finish with at least ${TARGET[0]:,} in cash and earn at least {TARGET[1]} trust points.',12,303,249)
 p(132,'This is a fictional simulation. No real money, purchases or online accounts are needed. Use a pencil, scratch paper and an optional calculator. Play alone or take turns as CEO.',10);end()
 info(3,'HOW TO PLAY','Start with $10,000',[
 ('01    /    Open your books','Start with $10,000 and zero trust. Bookmark the ledger on pages 35–37. Days 1–30 are on pages 5–34. The board report and pitch are on pages 38–40.'),
 ('02    /    Commit before you peek','Read the two offers. Each is a separate deal. Pick A or B, answer the questions and record your choice. Use only the costs and sales stated. Quoted attendance and orders are guaranteed in this game.'),
-('03    /    Check the matching result','Look up the day on pages 41–50. Add its signed cash change and trust points to the previous totals. Apply the special rule on Days 13, 16, 22, 23 and 25. The result already includes listed costs. Never charge them twice.'),
+('03    /    Check the matching result','Look up the day on pages 41–50. Add its signed cash change and trust points to the previous totals. Apply the special rule on Days 13, 16, 22, 23 and 25, and check the trust bonus on Days 20 and 29. Never charge a listed cost twice.'),
 ('04    /    Pay the bills','At the end of Days 5, 10, 15, 20, 25 and 30, subtract another $1,000 for core staff and utilities. This is separate from rent and extra helpers. Copy your closing totals into the next day.'),
-('05    /    Try again','Trust points are invented for this game. They never turn into cash. Compare your route with page 51 and look up new words on page 52. Replay by recording your decisions on fresh paper.')])
+('05    /    Try again','Trust points are invented for this game. You can’t spend them, but on Days 20 and 29 high trust brings in extra cash. Compare your route with page 51 and look up new words on page 52. Replay by recording your decisions on fresh paper.')])
 info(4,'PRACTICE ONLY','The lemonade rehearsal',[
 ('Try the numbers','Imagine a practice stand sells 20 cups at $3 each. The ingredients cost $1 per cup. The stand also pays $15 for a table. What is left?'),
 ('Count the money coming in','Revenue is 20 × $3 = $60. The ingredients cost 20 × $1 = $20. After paying the table fee, $60 − $20 − $15 = $25.'),
@@ -87,7 +87,7 @@ for n,(a,b,u,v,q,h,*_) in enumerate(D,1):
 for z in range(3):
  start(35+z,'DAILY LEDGER','Days %d–%d'%(1+z*10,10+z*10))
  t(619,'Open with $10,000 and zero trust.' if not z else 'Bring forward the last row from page '+str(34+z)+'.',12)
- t(582,'Closing cash = prior cash + signed change − bill',13,'S')
+ t(582,'Closing cash = prior cash + signed change − bill + any trust bonus',13,'S')
  t(559,'Closing trust = prior trust + today’s points',12)
  box(54,505,504,32)
  for x,a in zip([59,104,166,258,327,433,497],['Day','A / B','Change','Bill','Cash','Points','Trust']):t(516,a,10,'S',x,W)
@@ -98,14 +98,14 @@ for z in range(3):
  for x in [54,96,153,246,307,425,488,558]:box(x,125,.6,380,'#888888')
  t(87,'Double-check the two shaded rows before moving on.',10,'S');end()
 start(38,'BOARD REPORT','Did the arcade earn its keep?')
-for i,(a,b) in enumerate([('Closing cash','Copy Day 30 after the final bill. Subtract $10,000. A negative result is a loss.'),('Trust score','Copy your final points. How far above or below 40 did you finish?'),('The delayed effect','Pick one earlier choice that changed a later result. Include both day numbers.'),('The next month','Change one decision. Recalculate any linked day. How much difference did it make?')]):
+for i,(a,b) in enumerate([('Closing cash',f'Copy Day 30 after the final bill. Subtract $10,000 to find your profit. Did you reach ${TARGET[0]:,}?'),('Trust score','Copy your final points. How far above or below 40 did you finish?'),('The delayed effect','Pick one earlier choice that changed a later result. Include both day numbers.'),('The next month','Change one decision. Recalculate any linked day. How much difference did it make?')]):
  y=609-i*136;t(y,a,18,'B');p(y-23,b,11.5);lines(y-75,2,25)
 end()
 info(39,'BOARD REPORT','What did you build?',[
-('Profit and 40 or more trust points','The board invites you back. Which decision would you keep even if a competitor copied your prices? Name a customer who benefited.'),
-('Profit and fewer than 40 points','You earned money. Find a choice where you could have gained trust without giving up all your profit. Try Day 6 or Day 11.'),
-('No profit and 40 or more points','The community wants you to stay. Show the board one cost you could reduce. A balance of exactly $10,000 means you broke even.'),
-('No profit and fewer than 40 points','Jo puts the key on the table. “We can still learn from this.” Replay Days 1 and 25 together. What changed when you compared both bills?'),
+(f'${TARGET[0]:,} and 40 or more trust points','The board invites you back. Which decision would you keep even if a competitor copied your prices? Name a customer who benefited.'),
+(f'${TARGET[0]:,} and fewer than 40 points','You earned money. Find a choice where you could have gained trust without giving up all your profit. Try Day 6 or Day 11.'),
+(f'Under ${TARGET[0]:,} and 40 or more points','The community wants you to stay. Did your trust arrive in time for the bonuses on Days 20 and 29? Show the board one cost you could reduce.'),
+(f'Under ${TARGET[0]:,} and fewer than 40 points','Jo puts the key on the table. “We can still learn from this.” Replay Days 1 and 25 together. What changed when you compared both bills?'),
 ('A final note from Jo','“Remember those two kids at the window? They brought their own game today. They want to know if we have a spare table.” What will you tell them?')])
 start(40,'SPEAKING CHALLENGE','Your 60-second pitch')
 for i,a in enumerate(['Who came to your arcade, and what did they want?','Which game or service made them come back?','Give your cash result and trust score. Quote one decision as evidence.','Name one mistake and the change you would make.','Ask the board for one specific thing and explain how you would use it.']):
@@ -133,7 +133,7 @@ for i,(x,h) in enumerate(zip([54,147,286,418],['Day','Always A','Always B','Alte
   t(500-38*j,v,12,'R',x)
 lines(488,6,38)
 p(255,'For example, an all-A player pays $1,500, $120, $900, $60 and $180, then the $1,000 bill. That leaves $6,240. Trust is 0 + 2 + 0 + 1 + 2 = 5.',12)
-p(163,'If your route differs, recheck Days 13, 16, 22, 23 and 25 first. Look for all six bills. A high cash score and a high trust score reward different choices.',12);end()
+p(163,'If your route differs, recheck Days 13, 16, 22, 23 and 25 first, then the trust bonuses on Days 20 and 29. Look for all six bills. Trust you build early can turn into cash later.',12);end()
 info(52,'REFERENCE','Words from the shop',[
 ('Revenue and cost','Revenue is what sales bring in. A cost is what you spend to run the business. The opening $10,000 is starting money, not a sale.'),
 ('Fixed and variable costs','Rent stays the same as more people visit. A spinner for each kit is a variable cost because selling more kits takes more spinners.'),
