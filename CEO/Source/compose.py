@@ -51,6 +51,7 @@ p(586,'You and Jo have one month to turn an old print shop into a cardboard arca
 p(425,'Do you hire a helper or let visitors take a number? Spend money training a backup or save it for later? Every day, you make the call.',16,60,475,'R',W)
 p(276,'Track cash and trust. Check the math. Pitch your next move.',19,60,450,'S',T)
 c.translate(621+s,9);front();c.save()
+LED=(35,41);REP=38;GUIDE=44;ROUTE=50;CMP=51;WORDS=52
 begin('../Amazon-KDP/Interior')
 t(675,'IF YOU WERE THE',40,'B');t(515,'CEO',185,'B',48);spot(2,350,505,98)
 t(456,'A 30-Day Business Challenge for Ages 9–13',26,'B')
@@ -63,11 +64,11 @@ p(408,'You have a month to make this place work. As chief executive officer, or 
 spot(4,57,181,98);spot(5,179,181,98);p(255,f'Your board sets two goals. Finish with at least ${TARGET[0]:,} in cash and earn at least {TARGET[1]} trust points.',12,303,249)
 p(132,'This is a fictional simulation. No real money, purchases or online accounts are needed. Use a pencil, scratch paper and an optional calculator. Play alone or take turns as CEO.',10);end()
 info(3,'How to play','Start with $10,000',[
-('1. Open your books','You start with $10,000 and no trust points. The days are on pages 5 to 34, and your ledger is on pages 35 to 37, so keep a finger there. The board report and your pitch come at the end, on pages 38 to 40.'),
+('1. Open your books','You start with $10,000 and no trust points. The days are on pages 5 to 34, and your ledger is on pages 35 to 37, so keep a finger there. The board report and your pitch are on pages 38 to 40.'),
 ('2. Decide before you peek','Each day brings two offers, and each one is its own deal. Pick A or B before you look anything up. Jot down why, and have a go at the questions. Count only the costs and sales the page gives you. If it says forty people come, forty people come.'),
-('3. See what happened','Look up the day in the outcome guide on pages 41 to 50 and copy the result into your ledger. A few days depend on something you chose earlier. When they do, the guide tells you exactly what to change. Once a result is in your ledger, leave it there.'),
+('3. See what happened','Look up the day in the outcome guide on pages 44 to 49 and copy the result into your ledger. A few days depend on something you chose earlier. When they do, the guide tells you exactly what to change. Once a result is in your ledger, leave it there.'),
 ('4. Pay the bills','Every fifth day, after the result, pay $1,000 for staff and power. That bill is on top of any rent or helpers you chose that day. Then carry your closing cash and trust to the next row.'),
-('5. Play again','Trust points are made up for this game. You can’t spend them, but on Days 20 and 29 a high trust score brings in extra cash. When you finish, compare your route with page 51 and look up new words on page 52. To replay, write your choices on fresh paper.')])
+('5. Play again','Trust points are made up for this game. You can’t spend them, but on Days 20 and 29 a high trust score brings in extra cash. When you finish, compare your route with page 50. A second ledger on pages 41 to 43 lets you play again, and page 51 compares your two routes.')])
 info(4,'Practice only','The lemonade rehearsal',[
 ('Try the numbers','Imagine a practice stand sells 20 cups at $3 each. The ingredients cost $1 per cup. The stand also pays $15 for a table. What is left?'),
 ('Count the money coming in','Twenty cups at $3 each bring in $60. The ingredients cost $1 a cup, so $20 in all. Take away the ingredients and the $15 table, and $25 is left.'),
@@ -82,58 +83,76 @@ for n,(a,b,u,v,q,h,*_) in enumerate(D,1):
   y=469-i*80;box(54,y,504,72,G);box(54,y,43,72);t(y+26,'AB'[i],22,'B',69,W)
   assert p(y+48,desc,11.5,110,434)>y-5,(n,desc)
  t(356,'My choice:   A   or   B',15,'B');t(356,'(circle one)',11,'R',214)
- tr(357,'Result on page '+str(41+(n-1)//3),11,'S')
+ tr(357,'Result on page '+str(GUIDE+(n-1)//5),11,'S')
  t(319,'Check the numbers',12,'S');p(298,h,11.5);lines(250,2,25)
  t(195,'Your decision',12,'S');p(174,q,11.5);lines(127,2,25)
- t(75,'Ledger on page %d. '%(35+(n-1)//10)+('Update cash and trust, then pay the $1,000 bill.' if n%5==0 else 'Update your cash and trust.'),10,'S');end()
-for z in range(3):
- start(35+z,'Daily ledger','Days %d to %d'%(1+z*10,10+z*10))
- t(619,'Open with $10,000 and zero trust.' if not z else 'Bring forward the last row from page '+str(34+z)+'.',12)
- t(582,'To close each day, start from yesterday’s cash. Add what you took in,',12,'S')
- t(565,'take away what you spent, pay any bill and add any trust bonus.',12,'S')
- t(545,'Then add today’s trust points to your running total.',12)
- box(54,505,504,32)
- for x,a in zip([59,104,166,258,327,433,497],['Day','Choice','In or out','Bill','Cash','Points','Trust']):t(516,a,10,'S',x,W)
- for r in range(10):
-  n=z*10+r+1;y=505-38*(r+1)
-  if n%5==0:box(54,y,504,38,G)
-  t(y+14,str(n),11,'S',60);t(y+14,'$1,000' if not n%5 else '$0',10,'R',254);box(54,y,504,.6,'#888888')
- for x in [54,96,153,246,307,425,488,558]:box(x,125,.6,380,'#888888')
- t(87,'Double-check the two shaded rows before moving on.',10,'S');end()
-start(38,'Board report','Did the arcade earn its keep?')
+ t(75,'Ledger on page %d, or page %d on a second try. '%(LED[0]+(n-1)//10,LED[1]+(n-1)//10)+('Then pay the $1,000 bill.' if n%5==0 else 'Update cash and trust.'),10,'S');end()
+def ledger(base,route):
+ for z in range(3):
+  start(base+z,'Daily ledger, '+route,'Days %d to %d'%(1+z*10,10+z*10))
+  t(619,'Open with $10,000 and zero trust.' if not z else 'Bring forward the last row from page '+str(base+z-1)+'.',12)
+  t(582,'To close each day, start from yesterday’s cash. Add what you took in,',12,'S')
+  t(565,'take away what you spent, pay any bill and add any trust bonus.',12,'S')
+  t(545,'Then add today’s trust points to your running total.',12)
+  box(54,505,504,32)
+  for x,a in zip([59,104,166,258,327,433,497],['Day','Choice','In or out','Bill','Cash','Points','Trust']):t(516,a,10,'S',x,W)
+  for r in range(10):
+   n=z*10+r+1;y=505-38*(r+1)
+   if n%5==0:box(54,y,504,38,G)
+   t(y+14,str(n),11,'S',60);t(y+14,'$1,000' if not n%5 else '$0',10,'R',254);box(54,y,504,.6,'#888888')
+  for x in [54,96,153,246,307,425,488,558]:box(x,125,.6,380,'#888888')
+  t(87,'Double-check the two shaded rows before moving on.',10,'S');end()
+def cmp():
+ start(CMP,'Two routes','Compare your two months')
+ p(622,'Fill in one column for each time you played. Then find the day where your two routes first split apart.',12)
+ rows=['Closing cash','Profit or loss','Trust points',f'Reached ${TARGET[0]:,}?',f'Reached {TARGET[1]} trust points?','Trust bonus on Day 20?','Trust bonus on Day 29?','First day you chose differently']
+ box(54,548,504,30)
+ for x,h in [(62,'What to compare'),(326,'First route'),(446,'Second route')]:t(558,h,11,'S',x,W)
+ for i,r in enumerate(rows):
+  y=548-34*(i+1)
+  if i%2:box(54,y,504,34,G)
+  t(y+12,r,11,'R',62,w=250);box(54,y,504,.6,'#888888')
+ for x in [54,318,438,558]:box(x,548-34*len(rows),.6,34*len(rows),'#888888')
+ for k,q in enumerate(['Which single choice made the biggest difference? Give a number from each route.','Which route would you run for real, and why?']):
+  y=244-86*k;t(y,q,11.5,'S');lines(y-32,2,26)
+ end()
+ledger(LED[0],'first route')
+start(REP,'Board report','Did the arcade earn its keep?')
 for i,(a,b) in enumerate([('Closing cash',f'Copy Day 30 after the final bill. Subtract $10,000 to find your profit. Did you reach ${TARGET[0]:,}?'),('Trust score',f'Copy your final points. How far above or below {TARGET[1]} did you finish?'),('The delayed effect','Pick one earlier choice that changed a later result. Include both day numbers.'),('The next month','Change one decision. Recalculate any linked day. How much difference did it make?')]):
  y=609-i*136;t(y,a,18,'B');p(y-23,b,11.5);lines(y-75,2,25)
 end()
-info(39,'Board report','What did you build?',[
+info(REP+1,'Board report','What did you build?',[
 (f'${TARGET[0]:,} and {TARGET[1]} or more trust points','The board invites you back. Which decision would you keep even if a competitor copied your prices? Name a customer who benefited.'),
 (f'${TARGET[0]:,} and fewer than {TARGET[1]} points','You earned money. Find a choice where you could have gained trust without giving up all your profit. Try Day 6 or Day 11.'),
 (f'Under ${TARGET[0]:,} and {TARGET[1]} or more points','The community wants you to stay. Did your trust arrive in time for the bonuses on Days 20 and 29? Show the board one cost you could reduce.'),
 (f'Under ${TARGET[0]:,} and fewer than {TARGET[1]} points','Jo puts the key on the table. “We can still learn from this.” Replay Days 1 and 25 together. What changed when you compared both bills?'),
 ('A final note from Jo','“Remember those two kids at the window? They brought their own game today. They want to know if we have a spare table.” What will you tell them?')])
-start(40,'Speaking challenge','Your 60-second pitch')
+start(REP+2,'Speaking challenge','Your 60-second pitch')
 for i,a in enumerate(['Who came to your arcade, and what did they want?','Which game or service made them come back?','Give your cash result and trust score. Quote one decision as evidence.','Name one mistake and the change you would make.','Ask the board for one specific thing and explain how you would use it.']):
  y=603-i*105;t(y,a,12,'S');lines(y-35,2,27)
 t(83,'Try it aloud. Ask a listener which number they remember.',11,'S');end()
+ledger(LED[1],'second route')
 def outcome(n,k):
  val,sco=map(int,D[n-1][6+k].replace('−','-').split(','))
- a='you spend $%s.'%format(-val,',') if val<0 else 'you take in $%s.'%format(val,',')
+ a='you spend $%s.'%format(-val,',') if val<0 else 'you take in $%s.'%format(val,',') if val else 'your cash stays the same.'
  b='Trust stays the same.' if not sco else 'You gain %d trust point%s.'%(sco,'s'*(sco>1))
  linked=len({value(n,k,{i:e for i in range(1,31)})[0] for e in (0,1)})>1
- return ['If you chose %s,'%'AB'[k],a,b]+(['Check the note below first.'] if linked else [])
-for r in range(10):
- start(41+r,'Outcome guide','Days %d to %d'%(3*r+1,3*r+3))
- for j in range(3):
-  n=3*r+j+1;d=D[n-1];y=612-177*j
-  t(y,'Day %d: '%n+d[0],19,'B')
-  L=[outcome(n,k) for k in range(2)];h=max(map(len,L))
+ return 'If you chose %s,'%'AB'[k],a,b+(' Read the note.' if linked else '')
+for r in range(6):
+ start(GUIDE+r,'Outcome guide','Days %d to %d'%(5*r+1,5*r+5))
+ y=628
+ for j in range(5):
+  n=5*r+j+1;d=D[n-1]
+  t(y,'Day %d: '%n+d[0],14,'B')
   for k in range(2):
-   box(54+k*254,y-30-13*(h-1),246,20+13*(h-1),G)
-   for i,a in enumerate(L[k]):t(y-24-13*i,a,10.5,'S' if not i else 'R',62+k*254,w=230)
-  bot=p(y-48-13*(h-1),d[8],11)
-  if n%5==0:t(bot-3,'It’s a bill day, so pay $1,000 after this result.',10,'S');bot-=16
-  assert bot>y-170,(n,bot,y)
+   head,a,b=outcome(n,k);x=54+k*254
+   box(x,y-38,246,30,G);t(y-20,head,10,'S',x+7,w=232);t(y-20,a,10,'R',x+11+pm.stringWidth(head,'S',10),w=232-4-pm.stringWidth(head,'S',10));t(y-33,b,10,'R',x+7,w=232)
+  y=p(y-53,d[8],10)
+  if n%5==0:t(y+1,'It’s a bill day, so pay $1,000 after this result.',10,'S');y-=13
+  y-=11
+ assert y>66,(r,y)
  end()
-start(51,'Check your route','Three ways through the month')
+start(ROUTE,'Check your route','Three ways through the month')
 p(615,'Each entry shows closing cash and trust after that day’s bill. The alternating route begins with A on Day 1 and uses B on even days.',12)
 for i,(x,h) in enumerate(zip([54,147,286,418],['Day','Always A','Always B','Alternating'])):
  t(540,h,13,'S',x)
@@ -145,7 +164,8 @@ lines(488,6,38)
 ex=[value(n,0,{}) for n in range(1,6)];assert all(v<=0 for v,_ in ex)
 p(255,'For example, an all-A player pays '+', '.join(f'${-v:,}' for v,_ in ex[:4])+f' and ${-ex[4][0]:,}, then the $1,000 bill. That leaves ${sim("0"*30)[4][0]:,}. Trust adds up from '+', '.join(str(t) for _,t in ex[:4])+f' and {ex[4][1]} to {sim("0"*30)[4][1]}.',12)
 p(163,'If your numbers don’t match, look first at Days 13, 16, 22, 23 and 25, where an earlier choice changes the result. Then check the trust bonuses on Days 20 and 29, and make sure you paid all six bills. Trust you build early can turn into cash later.',12);end()
-info(52,'Reference','Words from the shop',[
+cmp()
+info(WORDS,'Reference','Words from the shop',[
 ('Revenue and cost','Revenue is what sales bring in. A cost is what you spend to run the business. The opening $10,000 is starting money, not a sale.'),
 ('Fixed and variable costs','Rent stays the same as more people visit. A spinner for each kit is a variable cost because selling more kits takes more spinners.'),
 ('Contribution per unit','Subtract the variable cost of one item from its selling price. What remains helps cover shared costs like rent.'),
@@ -158,7 +178,7 @@ f[0].get_pixmap(matrix=fitz.Matrix(3,3)).save('../Promotion/Front.png')
 q=fitz.open();q.insert_pdf(f,from_page=0,to_page=5);q.save('../Promotion/Read-First-Two-Days.pdf',garbage=4,deflate=True)
 begin('guide')
 info(1,'Family and classroom guide','Play in six sessions',[
-('Before the first decision','Print pages 35 to 37 for each player. Use the main book for all prompts. Keep the outcome guide on pages 41 to 50 closed until each choice is written down. Try the practice example on page 4 together.'),
+('Before the first decision','The book has two ledgers, on pages 35 to 37 and 41 to 43. Print the replay sheets in this pack for extra players. Keep the outcome guide on pages 44 to 49 closed until each choice is written down. Try the practice example on page 4 together.'),
 ('Session routine','Run five days per session. In pairs, one player reads and makes a case while the other checks arithmetic. Swap jobs each day. At the fifth decision, pay the bill and verify both totals.'),
 ('Younger players','Circle the price, underline the quantity and box the costs. Have a partner read the options aloud. Use a calculator after estimating which option should leave more cash.'),
 ('Older players','Change the ticket demand on Day 10. How many $8 visitors match or beat $900? At 112 visitors sales are $896. At 113 they are $904. Discuss why the simulated demand might change.'),
@@ -170,8 +190,8 @@ info(2,'Family and classroom guide','Score the explanation',[
 ('Communication (2 points)','Give one point for a specific customer example and one for a clear, evidence-based request to the board. Ask the student to improve one part before presenting again.'),
 ('Worked example: Days 15 and 23','With shipment A, training costs $200 and the shipment leaves $480, for $280 combined. The one-day helper costs $80 and the rush shipment leaves $320, for $240 combined. Training wins by $40 in this case. With pickup B the cheaper helper wins by $120.')])
 c.save()
-r=fitz.open('guide.pdf');r.insert_pdf(d,from_page=34,to_page=36);r.save('../Etsy/Teaching-Guide-and-Replay-Sheets.pdf',garbage=4,deflate=True)
-for i,(title,sub,num) in enumerate([('If You Were the CEO','A printable 30-day business challenge for ages 9 to 13',0),('Would you rent the whole shop?','Compare two leases. Decide before checking the outcome.',5),('A decision today changes Day 25','Earlier choices can change later costs and sales.',29),('Track cash and trust','Three ledger pages to record every decision.',35),('Pitch your next move','Turn your final numbers into a 60-second presentation.',40),('Printable PDF bundle','A 53-page book with a 5-page teaching and replay pack',2)]):
+r=fitz.open('guide.pdf');r.insert_pdf(d,from_page=40,to_page=42);r.save('../Etsy/Teaching-Guide-and-Replay-Sheets.pdf',garbage=4,deflate=True)
+for i,(title,sub,num) in enumerate([('If You Were the CEO','A printable 30-day business challenge for ages 9 to 13',0),('Would you rent the whole shop?','Compare two leases. Decide before checking the outcome.',5),('A decision today changes Day 25','Earlier choices can change later costs and sales.',29),('Track cash and trust','Two ledgers, so you can play the month twice.',35),('Pitch your next move','Turn your final numbers into a 60-second presentation.',40),('Printable PDF bundle','A 53-page book with a 5-page teaching and replay pack',2)]):
  begin('slide',800,640);box(0,0,800,640,V);t(560,title,40,'B',65,Y,680);t(521,sub,17,'R',65,W,695)
  f[num].get_pixmap(matrix=fitz.Matrix(2,2)).save('page.png')
  box(410,52,326,420,T);c.drawImage('page.png',405,58,324,419)

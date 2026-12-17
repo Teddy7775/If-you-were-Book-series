@@ -219,13 +219,22 @@ def footer_number(page):
     return int(nums[0]) if nums else None
 
 
+def pages_with(doc, label):
+    """Printed page numbers whose running head (second text line) is `label`."""
+    out = []
+    for i in range(doc.page_count):
+        L = doc[i].get_text().splitlines()
+        if len(L) > 1 and L[1].strip().startswith(label):
+            out.append(i + 1)
+    return out
+
+
 def parse_outcomes(doc, book):
-    """Read the worded outcome boxes.
-    {(day, 'A'|'B'): (cash change as signed int, points, linked)}
-    'linked' is True when the box says to check the note (an earlier choice
-    changes the amount)."""
+    """Read the worded outcome boxes (P9 layout: 'If you chose A, <amount>.'
+    then '<points>.' with an optional ' Read the note.').
+    {(day, 'A'|'B'): (cash change as signed int, points, linked)}"""
     out = {}
-    for printed in range(41, 51):
+    for printed in pages_with(doc, 'Outcome guide'):
         lines = [ln.strip() for ln in page_text(doc, printed).splitlines()]
         day = None
         for i, ln in enumerate(lines):
@@ -233,12 +242,12 @@ def parse_outcomes(doc, book):
             if m:
                 day = int(m.group(1))
                 continue
-            m = re.match(r'If you chose ([AB]),$', ln)
-            if not (m and day):
+            m = re.match(r'If you chose ([AB]), (.*)$', ln)
+            if not (m and day) or i + 1 >= len(lines):
                 continue
-            amt, pts = lines[i + 1], lines[i + 2]
-            linked = i + 3 < len(lines) and lines[i + 3] == 'Check the note below first.'
-            a = re.match(r'you (spend|take in|move) \$?([\d,]+)', amt)
+            amt, pts = m.group(2), lines[i + 1]
+            linked = pts.endswith('Read the note.')
+            a = re.match(r'you (spend|take in|lock) \$?([\d,]+)', amt)
             if a:
                 v = int(a.group(2).replace(',', ''))
                 v = v if a.group(1) == 'take in' else -v
@@ -246,10 +255,10 @@ def parse_outcomes(doc, book):
                 v = 0
             else:
                 continue
-            p = re.match(r'You gain (\d+) ', pts)
-            if p:
-                pv = int(p.group(1))
-            elif pts.endswith('stays the same.'):
+            q = re.match(r'You gain (\d+) ', pts)
+            if q:
+                pv = int(q.group(1))
+            elif re.search(r'stays the same\.', pts):
                 pv = 0
             else:
                 continue
@@ -290,7 +299,7 @@ def verify(book, R):
                 f'harness simulation matches the book\'s own model ({label})')
 
     # 1. Outcome guide vs data ------------------------------------------
-    R.head(f'{book.name}: outcome guide (printed pp. 41-50) vs source data')
+    R.head(f'{book.name}: outcome guide vs source data')
     shown = parse_outcomes(doc, book)
     R.check(len(shown) == 60, f'parsed {len(shown)}/60 outcome entries')
     bad_val, bad_star = [], []
@@ -313,8 +322,9 @@ def verify(book, R):
             (': ' + '; '.join(bad_star) if bad_star else ''))
 
     # 2. Route table vs model -------------------------------------------
-    R.head(f'{book.name}: route table (printed p. 51) vs model')
-    text = page_text(doc, 51)
+    R.head(f'{book.name}: route table vs model')
+    rp = pages_with(doc, 'Route check') + pages_with(doc, 'Check your route')
+    text = page_text(doc, rp[0]) if rp else ''
     cells = re.findall(r'^\$?([\d,]+), (\d+) \w+$', text, re.M)
     cells = [(int(a.replace(',', '')), int(b)) for a, b in cells]
     want = []
@@ -427,13 +437,30 @@ def verify(book, R):
         m = re.search(r'Result on page (\d+)', t)
         if not m or f'Day {n}: ' not in page_text(doc, int(m.group(1))):
             bad.append(f'Day {n} -> p.{m and m.group(1)}')
-        m = re.search(r'Ledger on page (\d+)', t)
-        lp = page_text(doc, int(m.group(1))) if m else ''
-        rng = re.search(r'Days (\d+) to (\d+)', lp)
-        if not rng or not int(rng.group(1)) <= n <= int(rng.group(2)):
-            bad.append(f'Day {n} ledger -> p.{m and m.group(1)}')
+        m = re.search(r'Ledger on page (\d+), or page (\d+) on a second try', ' '.join(t.split()))
+        for g in (1, 2):
+            lp = page_text(doc, int(m.group(g))) if m else ''
+            rng = re.search(r'Days (\d+) to (\d+)', lp)
+            if not rng or not int(rng.group(1)) <= n <= int(rng.group(2)) or 'ledger' not in lp.lower():
+                bad.append(f'Day {n} ledger {g} -> p.{m and m.group(g)}')
     R.check(not bad, 'each day page\'s guide and ledger reference lands on the right page'
             + (': ' + ', '.join(bad) if bad else ''))
+    # P9: guide reflow and second ledger ------------------------------
+    R.head(f'{book.name}: outcome guide reflow and second ledger (P9)')
+    gp = pages_with(doc, 'Outcome guide')
+    per = [len(re.findall(r'^Day \d+: ', page_text(doc, g), re.M)) for g in gp]
+    R.check(len(gp) == 6 and all(5 <= k <= 6 for k in per),
+            f'outcome guide on {len(gp)} pages ({gp[0] if gp else "?"} to {gp[-1] if gp else "?"}), days per page {per}')
+    led = pages_with(doc, 'Daily ledger') + pages_with(doc, 'Ledger')
+    sets = {}
+    for lp in sorted(set(led)):
+        head = doc[lp - 1].get_text().splitlines()[1]
+        rng = re.search(r'Days (\d+) to (\d+)', page_text(doc, lp))
+        sets.setdefault(head, []).append((int(rng.group(1)), int(rng.group(2))))
+    full = [h for h, r in sets.items() if sorted(r) == [(1, 10), (11, 20), (21, 30)]]
+    R.check(len(full) == 2, f'two complete ledger sets for Days 1 to 30: {sorted(sets)}')
+    R.check(bool(pages_with(doc, 'Two routes')), 'a page compares the two routes')
+    R.check(doc.page_count == 52, f'page count unchanged for spine and pricing: {doc.page_count}')
     etsy = pymupdf.open(book.etsy)
     R.check(etsy.page_count == doc.page_count,
             f'Etsy edition PDF page index = printed page (Etsy {etsy.page_count} pages, '

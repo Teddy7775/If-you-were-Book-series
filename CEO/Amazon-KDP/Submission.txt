@@ -25,7 +25,7 @@ In If You Were the CEO, you and your teammate Jo turn an old print shop into a n
 
 Across 30 illustrated challenges, you’ll calculate ticket income, compare costs, test prices and keep a ledger. Track your cash and customer trust, and see how trust you earn early can pay off in cash later. Then use your results to deliver a 60-second pitch to the board.
 
-Includes a practice round, three ledger pages, explained outcomes, three worked routes and a glossary. Play independently, compare decisions with a partner or try six sessions of five days each. For ages 9–13. All money and business events are fictional.
+Includes a practice round, two ledgers so you can play twice, a page to compare both routes, explained outcomes, three worked routes and a glossary. Play independently, compare decisions with a partner or try six sessions of five days each. For ages 9–13. All money and business events are fictional.
 
 SEVEN KEYWORD FIELDS
 entrepreneurship for middle school
@@ -45,7 +45,7 @@ Choose only relevant categories available for the selected age and marketplace.
 PRODUCTION
 Use the standard activity workbook flow. KDP generally excludes substantial activity books from the low-content category. Select a free KDP ISBN if offered and appropriate, or supply your own valid ISBN. Leave barcode placement to Amazon. The back has clear space for it.
 Black ink on white paper. 8.5 × 11 inches. No bleed for the interior. Matte cover suggested. 52 pages. Upload Interior.pdf as manuscript and Wrap.pdf as cover. The wrap includes bleed and a blank 0.117104-inch spine. Full size 17.367104 × 11.25 inches.
-AI disclosure    Yes for AI-generated text and images, including the cover and interior. Text was generated throughout. Multiple illustrations were generated. Tools were ChatGPT and OpenAI image generation. No translated content. Choose the editing level that reflects your actual final review.
+AI disclosure    Yes for AI-generated text and images, including the cover and interior. Text was generated throughout. Multiple illustrations were generated. Tools were ChatGPT and OpenAI image generation, and the cover art was redrawn with Kling AI. No translated content. Choose the editing level that reflects your actual final review.
 Try USD 14.99. Check the live cost, minimum price, territories and estimated royalties before committing. A print workbook is the intended format. Do not upload this layout as a reflowable Kindle book.
 Preview each page, especially 5, 35, 41 and 51, and the back barcode. Confirm text, image quality, margins and page sequence. Save a draft and request a proof. Review before publishing.
 
