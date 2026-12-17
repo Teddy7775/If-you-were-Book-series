@@ -1,0 +1,246 @@
+from reportlab.pdfgen import canvas
+from reportlab.pdfbase import pdfmetrics as pm
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.lib.utils import simpleSplit
+from reportlab.lib.colors import HexColor
+import fitz
+for n,f in [('B','barlow-condensed/BarlowCondensed_700Bold'),('R','inter/Inter_400Regular'),('S','inter/Inter_700Bold')]:pm.registerFont(TTFont(n,'/usr/share/fonts/truetype/artifacts/'+f+'.ttf'))
+N='#131313';W='#FFFFFF';G='#EEEEEE';Y='#FFDA40';V='#242054'
+def begin(f,w=612,h=792):
+ global c
+ c=canvas.Canvas(f+'.pdf',pagesize=(w,h),initialFontName='R');c.setTitle(title);c.setAuthor("Teddy Nana")
+def box(x,y,w,h,col=N):
+ c.setFillColor(HexColor(col));c.rect(x,y,w,h,fill=1,stroke=0)
+def t(y,s,z=13,f='R',x=54,col=N,w=504):
+ c.setFont(f,z);c.setFillColor(HexColor(col));c.drawString(x,y,s)
+ assert pm.stringWidth(s,f,z)<=w+1,s
+def p(y,s,z=13,x=54,w=504,f='R',col=N):
+ for a in simpleSplit(s,f,z,w):
+  t(y,a,z,f,x,col,w);y-=z*1.41
+ return y
+from model import *
+import os
+os.chdir(Path(__file__).resolve().parent)
+def pick(a,b):return a if M else b
+role=pick('Millionaire','President');title='If You Were '+pick('a ','the ')+role
+sub='A 30-Day '+pick('Money','Leadership')+' Challenge for Ages 10–17'
+V=pick('#053C35','#102C5A');Y='#FFCA5D';T=pick('#92EDCE','#99E5FA')
+world=pick('HARBOR LIGHT CINEMA','REPUBLIC OF LUMERA')
+score=pick('Impact','Voice')
+def icon(i,x=470,y=546,z=82):c.drawImage(f'i{i}.png',x,y,z,z)
+def lines(y,n,st=27):
+ for j in range(n):box(54,y-j*st,504,.6,'#777777')
+def start(n,label,h):
+ t(731,title.upper()+'     /     TEDDY NANA',12,'B');t(731,label,12,'B',365,w=193);box(54,716,504,2);t(661,h,34,'B')
+ box(54,62,504,.7);t(43,world+'    /    30 DAYS',10,'S');t(43,str(n).zfill(2),11,'S',535)
+def end():c.showPage()
+def notes(n,label,h,items):
+ start(n,label,h)
+ for i,(a,b) in enumerate(items):
+  y=606-i*108;t(y,a,18,'B');assert p(y-23,b,11.6)>y-101,(n,b)
+ end()
+def front():
+ box(0,0,612,792,V);t(715,pick('IF YOU WERE A','IF YOU WERE THE'),34,'B',54,W)
+ t(604,role.upper(),pick(100,116),'B',49,Y,527);t(559,sub,23,'B',55,W)
+ box(50,174,512,350,Y);c.drawImage('art.jpg',56,180,500,338,preserveAspectRatio=True)
+ t(90,'TEDDY NANA',32,'B',55,W);t(96,pick('$1 MILLION','240 CREDITS')+'   /   30 DAYS',16,'B',368,T,213)
+begin('front');front();c.save()
+spine=52*.002252*72;begin('../KDP/Wrap',1242+spine,810);box(0,0,1242+spine,810,V)
+tag=pick('YOU HAVE A MILLION.','THE FIRST SEAT IS EMPTY.')
+hook=pick('HOW MUCH WILL YOU KEEP?','DO YOU START WITHOUT THEM?')
+lead=pick('You have a million dollars, a key to a shuttered cinema and a friend with a plan. Can you bring the Harbor Light back to life and still protect your future?','On your first morning as president, the ferry fails to bring a delegate to the meeting. Do you begin without West Reef or spend scarce public funds to connect the island?')
+pitch=pick('Compare leases, catch a duplicate bill and discover what a sold-out show really costs. Four early decisions come back to change the numbers.','Your island republic has 240 credits. A bridge rumor spreads. A court stops a rule. A nearly tied vote puts your promises to the test.')
+final=pick('Protect your savings. Count the cost. Give your closing pitch.','Balance the budget. Hear the islands. Deliver your address.')
+t(692,tag,38,'B',58,Y);t(641,hook,37,'B',58,W);p(563,lead,17,59,479,'R',W);p(392,pitch,16,59,477,'R',W);p(243,final,17,59,470,'S',T)
+c.translate(621+spine,9);front();c.save()
+begin('../KDP/Interior');t(665,title.rsplit(' ',1)[0].upper(),34,'B');t(553,role.upper(),pick(96,109),'B');t(494,sub,25,'B');box(54,453,504,3)
+icon(0,56,304,98);t(335,'Teddy Nana',23,'S',194);p(249,lead,14);t(123,'YOUR NAME',12,'S');lines(89,1);end()
+notes(2,'THE STORY',pick('The last light on the pier','The islands are listening'),[
+('The invitation',pick('Luz pushes a ticket through the dusty brass slot. It says “Admit one.” Her grandmother kept it from the last night the Harbor Light showed a film. The owner will lease the building for one season. You have 30 decision days to make it count.','Your aide Sami puts a worn map of Lumera on the table. A coffee stain covers West Reef. “That happens a lot,” the delegate wrote on the back. “People forget we’re here.” Your first month in office starts now.')),
+('Your authority',pick('You have $1 million in fictional cash, no debt and no other assets. You can give, spend or earn money. You cannot borrow. The cinema belongs to its owner, even after you help fix it.','In this fictional republic, the Assembly makes laws. Its 21 delegates need 11 yes votes for a bill. You lead the administration, negotiate and spend only within the approved programs. Courts can stop rules.')),
+('The challenge',pick('Finish with at least $850,000 in total cash including your reserve and 50 impact points. Impact is a made-up score for benefits to the community. You can succeed at one goal and miss the other.','Keep at least 95 of your 240 public credits for the next month. Earn at least 60 voice points for participation and transparency. These points are invented for this story. No credits may be used personally.')),
+('Inside the story',pick('The prices, agreements and sales are invented. Results are fixed so you can check your work. The game leaves out taxes, interest and changing asset values. Nothing here requires you to spend or invest real money.','Both choices each day are authorized under Lumera’s fictional charter. Other officials retain their powers. Procedures here do not describe any real country. You can question the scores if you can explain your reasons.')),
+('Your tools','Use a pencil and scratch paper. A calculator is optional. Try one day at a time or six sessions of five days. In pairs, switch between decision maker and fact checker each day.')])
+notes(3,'RULES','Make a call, then check it',[
+('01    /    Open the ledger',pick('Start with 1,000 cash units and 0 impact. One unit equals $1,000. Write all ledger numbers in units. Day 1 moves money into a protected reserve. Keep it separate until page 38.','Start with 240 credits and 0 voice. All costs are in public budget credits. There are no new credits this month. Take each cost out of the remaining budget.')),
+('02    /    Choose once per day','On pages 5–34, use the story and prices to compare A and B. Commit to one option. Write your reasoning and try the number or evidence question before checking the guide.'),
+('03    /    Look up your result','Use pages 41–50. Add the signed change to your running balance. A minus means subtract. Add points separately. Stars mean you must check a previous choice. Use the outcome only once.'),
+('04    /    Finish the row',pick('On Days 5, 10, 15, 20, 25 and 30, subtract another 10 units for staff and utilities. These regular bills are separate from daily deals. Copy both totals into the next day.','Record the updated budget and voice totals. On every fifth day, pause and check the last five rows. No extra payment is due.')),
+('05    /    Defend your choices','Use the ledger on pages 35–37. Finish your report on pages 38–40. Three sample routes are on page 51. Look up terms on page 52. Try a second route by copying just the ledger headings onto fresh paper.')])
+notes(4,'PRACTICE','A round that does not count',[
+('Start here',pick('A club has 100 units of cash, worth $100,000. It sets aside 30 units. It still owns 100 total, but only 70 can be spent.','You have 20 practice credits. A council plans two hearings. A room costs 3 credits per hearing. A radio link for both meetings costs 4 extra credits in total.')),
+('Find the cost',pick('A club screening sells 500 tickets at $12 each. That brings in $6,000, or 6 units. The screening costs $2,000, or 2 units. The change is +4.','The rooms cost 2 × 3 = 6. Add 4 once for the link. The package costs 10 credits. The guide would show a change of −10.')),
+('Close the day',pick('Add 4 to 70 and subtract a 10-unit regular bill. That leaves 64 spendable units. The reserve is still 30. Total cash is 94 units, or $94,000.','20 − 10 = 10 credits left. If the meetings earn 3 voice points, add them to the points column only. You cannot use points to pay for the next meeting.')),
+('Think again',pick('Would a $6,000 ticket total make this day profitable after both costs? No. The day’s net cash change was negative $6,000.','The island hall seats 80 and the radio reaches 200. Can we say 280 different people heard the meeting? No. Some listeners might have used both.')),
+('Reset',pick('Return to 1,000 spendable units. Nothing is protected until you choose your reserve on Day 1. Start at zero impact.','Return to 240 public credits and zero voice. Open your first meeting and take a look at the empty chair.'))])
+for n,(ico,a,b,u,v,h,q,*_) in enumerate(D,1):
+ start(n,'DAY %02d    /    ROUND %d'%(n,1+(n-1)//5),a);icon(int(ico));assert p(620,b,12,54,401)>508,(n,b)
+ for i,x in enumerate([u,v]):
+  y=470-80*i;box(54,y,504,72,G);box(54,y,42,72);t(y+26,'AB'[i],21,'B',68,W);assert p(y+47,x,11.5,108,437)>y-6,n
+ t(354,'MY CALL     [    ]  A       [    ]  B',15,'B');t(355,'GUIDE   /   p. '+str(41+(n-1)//3),11,'S',436)
+ for k,(lab,question) in enumerate([('CHECK THE FACTS',h),('YOUR REASONING',q)]):
+  y=320-122*k;t(y,lab,11,'S');assert p(y-21,question,11.5)>y-62,n;lines(y-71,2,25)
+ t(76,'Ledger p. %d     /     '%(35+(n-1)//10)+('Remember the 10-unit bill.' if M and not n%5 else 'Record your new balance and points.'),10,'S');end()
+for z in range(3):
+ start(35+z,'LEDGER','Days %d–%d'%(1+10*z,10+10*z))
+ t(615,('Starting balance    '+pick('1,000 units and 0 impact','240 credits and 0 voice')) if not z else 'Carry forward both totals from the last row on page '+str(34+z)+'.',12,'S')
+ p(582,pick('Balance = previous balance + signed change − bill. Use thousands of dollars. Set aside on Day 1 and keep protected until the end.','Balance = previous budget + signed change. Use public credits. In the last column, name a group affected by today’s choice.'),11)
+ head=pick(['Day','A / B','Change','Bill','Balance','Points','Impact'],['Day','A / B','Change','Balance','Points','Voice','Group'])
+ X=[54,95,151,228,306,391,463,558];box(54,501,504,32)
+ for x,l in zip(X,head):t(512,l,10,'S',x+4,W)
+ for j in range(10):
+  y=501-37*(j+1);n=z*10+j+1
+  if not n%5:box(54,y,504,37,G)
+  t(y+13,str(n),11,'S',60)
+  if M:t(y+13,'10' if not n%5 else '0',11,'R',239)
+  box(54,y,504,.5,'#888888')
+ for x in X:box(x,131,.5,370,'#888888')
+ t(92,'Points = today’s gain. '+score+' = running total. Check the shaded rows.',10,'S');end()
+for i,(h,qs) in enumerate([
+('Your final report',[pick('Add Day 30 spendable cash and the Day 1 reserve. Multiply by $1,000.','Subtract your final balance from 240. How many credits did you spend?'),pick('Compare total cash with $850,000 and impact with 50. Did you meet both goals?','Compare credits left with 95 and voice with 60. Did you meet both goals?'),'Which two linked days surprised you? Record both amounts.','Who benefited most from your choices? Give one example.']),
+('Change one decision',[pick('Change your Day 3 choice. Recalculate the repair on Day 16.','Change your Day 2 decision. Recalculate your Day 11 replacement cost.'),'How does the new route affect your final balance and points?','Would a different group benefit from the change? Explain.','Set one new goal for a second playthrough. How will you measure it?']),
+(pick('Your closing pitch','Address the republic'),[pick('Open with the story of a person who came to the cinema.','Address the West Reef delegate. What did you hear?'),'Explain one choice with two numbers from your ledger.','Name a mistake. What will you change next time?',pick('Ask the community to support one specific future project.','Make one promise within your authority. Say who will check your work.')])]):
+ start(i+38,'FINAL CHALLENGE',h)
+ for k,q in enumerate(qs):
+  y=610-133*k;p(y,q,12,54,504,'S');lines(y-50,3,26)
+ t(83,'Read your answer aloud. Can a listener follow the evidence?',10,'S');end()
+for r in range(10):
+ start(41+r,'OUTCOMES','Days %d–%d'%(3*r+1,3*r+3))
+ for j in range(3):
+  n=3*r+j+1;d=D[n-1];y=611-178*j
+  t(y,'DAY %02d    /    '%n+d[1],18,'B')
+  for k in range(2):
+   v,s=map(int,d[7+k].split(','));text='AB'[k]+'     '+('−' if v>0 else '+')+str(abs(v))+'     /     +'+str(s)+' '+score.lower()
+   if n in links.values() and not (M and n==21 and k):text+=' *'
+   box(54+k*254,y-49,246,32,G);t(y-38,text,11,'S',66+k*254)
+  assert p(y-72,d[9],11.5)>y-146,n
+  if M and not n%5:t(y-146,'Now pay the 10-unit bill.',10,'S')
+ t(79,'* Adjust the base value using the earlier choice before entering it in the ledger.',10,'S');end()
+start(51,'ROUTE CHECK','Three possible routes')
+p(611,'Each pair shows the balance and points after that day. Alternating means A on odd days and B on even days. '+pick('These balances exclude the reserve.','Compare your results with the goals on page 2.'),12)
+for i,(x,h) in enumerate(zip([54,149,288,417],['Day','Always A','Always B','Alternating'])):
+ t(538,h,13,'S',x)
+ for j in range(6):
+  n=5*(j+1);v=str(n)
+  if i:m,s=run([[0]*30,[1]*30,[0,1]*15][i-1])[n-1];v=f'{m}  /  {s}'
+  t(500-38*j,v,12,'R',x)
+lines(487,6,38)
+p(247,pick('Always A ends with 472 + 400 = 872 units, or $872,000. Always B ends with $892,000. Alternating ends with $847,000. Which of these three meets both targets?','Always A earns 81 voice points but keeps just 61 credits. Always B saves 140 credits but earns 45 voice points. Alternating keeps 100 and earns 63. Which hits both targets?'),12)
+p(141,pick('Always B clears both. Other routes can also succeed. Check Days 16, 21, 24 and 28 if the totals differ.','Alternating meets both goals. Many other routes can succeed. Check Days 11, 15, 22 and 27 if the totals differ.'),11);end()
+notes(52,'REFERENCE','Words to take with you',pick([
+('Reserve','Money you set aside for a future purpose. In this game it belongs to you throughout, even while unavailable for spending.'),
+('Net worth','The value of what you own minus what you owe. Cash is just one asset. This game counts only cash at the end, after equipment is settled.'),
+('Cash flow','Money moving in and out. A payment can arrive before you deliver a service. Gift cards are one example.'),
+('Opportunity cost','The best alternative you give up. A larger donation could mean less available for restoring the next film.'),
+('Break-even','A point where two choices cost the same, or where income just covers expenses. Check which comparison a question asks for.')],[
+('Charter','The rules that give the republic’s institutions their powers and limits. Each country can have different arrangements.'),
+('Assembly','In Lumera, a group of 21 elected delegates who make laws and approve the budget. The president does not have an Assembly vote.'),
+('Abstention','Choosing neither yes nor no. In Lumera an abstention does not lower the eleven-vote requirement.'),
+('Oversight','Checking how power or money is used. A public spending register gives residents evidence to ask questions.'),
+('Conflict of interest','A personal connection that could interfere with a public duty. In the printing case you disclose it and step out of the decision.')]))
+c.save()
+f=fitz.open('front.pdf');d=fitz.open('../KDP/Interior.pdf');f.insert_pdf(d)
+slug=title.replace(' ','-')
+f.save('../Etsy/'+slug+'.pdf',garbage=4,deflate=True)
+f[0].get_pixmap(matrix=fitz.Matrix(2,2)).save('../Promotion/Cover.jpg',jpg_quality=95)
+q=fitz.open();q.insert_pdf(f,from_page=0,to_page=6);q.save('../Promotion/Three-Day-Preview.pdf',garbage=4,deflate=True)
+begin('guide')
+notes(1,'TEACHER GUIDE','Six sessions of five days',[
+('Setup','Give each learner the three replay sheets following this guide. Use numbered book pages 1–4 for practice, 5–34 for decisions and 38–40 for the report. Keep the key and sample routes separate until choices are marked.'),
+('Session 1    /    Define the challenge',pick('Ask why a transfer to a reserve changes spending power but leaves ownership unchanged. Have learners label each amount in units and dollars.','Sketch a power map. Ask who votes on bills, who runs approved programs and who can stop a rule. Refer only to Lumera’s charter.')),
+('Sessions 2 and 3    /    Test the evidence',pick('Use Days 8 and 9 to compare percentages with fixed amounts. Ask pairs to design a different discount with the same final bill.','Compare the cropped photograph on Day 7 with the petition on Day 10. What must be checked before making each decision?')),
+('Sessions 4 and 5    /    Trace the effects',pick('Connect Days 19 and 24. Have one partner play a gift card holder. Explain what was paid earlier and why a seat is still owed.','Compare the original budget estimate and the revision on Day 21. Ask students to defend a headline using the base amount.')),
+('Session 6    /    Speak and reflect','Finish the ledger. Give learners one minute to deliver their closing remarks. Invite a listener to challenge one figure and one assumption. Allow revisions before scoring.')])
+notes(2,'TEACHER GUIDE','Assess the reasoning',[
+('Arithmetic    /    2 points','Give one point for a consistent running balance and one for tracking points independently. Recheck signed changes if a total differs.'),
+('Consequences    /    2 points','Give one point for identifying a pair of linked days and one for correctly recalculating the alternative.'),
+('Perspective    /    2 points','Give one point for naming an affected group and one for explaining a cost or benefit that the point system misses.'),
+('Communication    /    2 points','Give one point for citing two figures and one for a specific proposal. A student can earn all eight points even if the simulation targets were missed.'),
+('Extension for older learners',pick('Raise the Day 16 repair from 35 to 45 units. The basic roof path becomes 48 + 45 = 93 units before the hall. The comprehensive path stays at 75. Ask how this changes the first decision.','Suppose a bill requires two thirds of all 21 votes. That is 14 votes. Day 29 would fall short by 3 votes. Discuss the advantages and costs of asking for broader agreement.') )])
+c.save()
+r=fitz.open('guide.pdf');r.insert_pdf(d,from_page=34,to_page=36);r.save('../Etsy/Teacher-Guide-and-Replay.pdf',garbage=4,deflate=True)
+for i,(h,b,num) in enumerate([(title,sub,0),(pick('How much will you protect?','Who gets a seat at the table?'),'Choose one of two paths before checking the result.',5),(pick('When the rain comes back','When the ferry breaks down'),'An earlier choice changes what you pay today.',pick(20,15)),('Keep your own ledger',pick('Track cash, regular bills and community impact.','Record the budget, voice points and affected groups.'),35),(pick('Make a closing pitch','Speak to the islands'),'Support your decision with two numbers.',40),('Two printable PDFs','53-page book and 5-page teaching and replay pack',2)]):
+ begin('panel',800,640);box(0,0,800,640,V);t(560,h,39,'B',65,Y,685);t(517,b,17,'R',65,W,690)
+ f[num].get_pixmap(matrix=fitz.Matrix(2,2)).save('page.png')
+ box(408,51,326,420,T);c.drawImage('page.png',403,58,324,419)
+ c.drawImage('art.jpg',58,269,302,201,preserveAspectRatio=True)
+ t(196,'30 DAILY DECISIONS',23,'B',68,W);t(145,'PRINT & WRITE',16,'S',68,T);t(109,'US LETTER   /   PDF',14,'S',68,T);c.save()
+ a=fitz.open('panel.pdf');a[0].get_pixmap(matrix=fitz.Matrix(3,3)).save('../Etsy/Gallery/%02d.jpg'%(i+1),jpg_quality=92);a.close()
+tags=pick('money skills|money workbook|teen budgeting|financial literacy|cinema game|math enrichment|money simulation|homeschool math|money choices|percent practice|savings challenge|life skills teens|budget worksheet','civics workbook|leadership activity|student government|civic education|president activity|critical thinking|social studies|mock government|public speaking|homeschool civics|debate prompts|government lesson|classroom role play').split('|')
+assert len(tags)==13 and all(len(x)<=20 for x in tags)
+keywords=pick('financial literacy for middle school|student money management practice|real world math for teens|family savings simulation|budgeting activities for kids|community cinema project|percentage word problems','civics for middle school students|school government simulation|leadership activities for teens|public speaking and debate|democracy role play|social studies critical thinking|student council classroom').replace('|','\n')
+descr=lead+'\n\n'+pitch+'\n\n'+pick('Set aside a reserve, handle a leaky roof and decide how much of your fortune to use for the community. Track available cash and impact separately.','Lead Lumera, a fictional island republic with its own charter. Work with an Assembly, respect a court order and account for every public credit. The scenarios are nonpartisan and use invented institutions.')+'\n\nEach day presents two choices. Commit to one, check the evidence and record the result. Four early decisions change later costs. Includes a practice round, three ledger pages, explained outcomes, three worked routes and a final speaking challenge. Play independently or in pairs. All amounts and events are fictional.'
+def put(n,v):Path('../'+n).write_text(v,encoding='utf-8')
+put('KDP/Submission.txt',f"""PAPERBACK   /   https://kdp.amazon.com/
+Title    {title}
+Subtitle    {sub}
+Author    Teddy Nana
+Language    English
+Intended ages    10–17
+Suggested US test price    $14.99
+Category themes    {pick('Juvenile nonfiction, money management, mathematics and financial literacy','Juvenile nonfiction, government, civics and leadership')}
+Choose relevant available categories for the marketplace and age band. Leave series details blank unless you have established a series record.
+
+DESCRIPTION
+{descr}
+
+KEYWORD FIELDS
+{keywords}
+
+PRODUCTION
+Choose paperback, black ink on white paper, 8.5 by 11 inches, no interior bleed. Suggested matte cover. Submit Interior.pdf as the 52-page manuscript and Wrap.pdf as the full cover with bleed. Full cover size 17.367104 by 11.25 inches. Blank spine. Leave barcode placement to Amazon.
+Review as an original activity book with substantial authored scenarios. Select a valid ISBN option offered by KDP. Confirm your rights, author identity, territories and pricing. Disclose generated text throughout and multiple generated images including the cover and interior. Tools used were ChatGPT and OpenAI image generation. Indicate your actual editing level. No translation.
+Use the print previewer. Check that the cover matches the metadata, pages 35–37 have writing space, the barcode clears the back text and the illustrations print clearly. Inspect a physical proof before publication. Check live royalties before confirming the price.
+https://kdp.amazon.com/en_US/help/topic/G201857950
+https://kdp.amazon.com/en_US/help/topic/G200672390
+""")
+put('Etsy/Listing.txt',f"""TITLE
+{title} | Printable {pick('Money Management','Civics and Leadership')} Simulation for Ages 10–17
+
+DESCRIPTION
+{descr}
+
+Two digital downloads for printing and writing by hand. The main book has 53 PDF pages including the color cover. The five-page teaching pack includes a two-page lesson and scoring guide plus three duplicate ledger pages for replay. Print US Letter at actual size. Skip PDF page 1 to save color ink. The numbered book pages start on PDF page 2. No interactive fields or physical shipment.
+
+One household or one educator may reproduce pages for their own learners. Please do not redistribute the files or sell copies. Text, layout and illustrations were created with generative AI.
+
+SELLER ONLY
+Test price USD 9.99. Select instant digital download. Attach only {slug}.pdf and Teacher-Guide-and-Replay.pdf. Use the six Gallery images in order. Check storefront thumbnail, category, AI disclosure, seller eligibility, shop policies and payment settings before publishing.
+Tags
+"""+'\n'.join(tags)+'\nhttps://www.etsy.com/legal/creativity/')
+put('Promotion/Pitches.txt',f"""LIBRARY OR BOOKSELLER
+Subject    {title} by Teddy Nana, an illustrated decision workbook for ages 10–17
+
+Hello,
+
+{lead}
+
+That question opens my book {title}. Students work through thirty decisions, follow consequences and make a short final presentation. Library readers can keep answers on separate sheets. Would you consider the enclosed three-day preview for your youth enrichment program?
+
+Teddy Nana
+
+TEACHERS AND HOMESCHOOL GROUPS
+Subject    Could your students defend a difficult decision with two numbers?
+
+Hello,
+
+{pitch}
+
+My printable workbook {title} includes a six-session plan, an eight-point reasoning rubric and reusable ledger pages. The attached preview contains the first three scenarios. Would you try the opening decision in pairs and ask each learner to explain the other side?
+
+Teddy Nana
+
+SHORT PROMOTIONAL CAPTION
+{tag} {hook} {final} Try the first three days of {title} by Teddy Nana.
+
+The sample omits the outcome guide. Supply your live listing link when available. These are optional outreach drafts. No messages have been sent.""")
+put('START-HERE.txt',f"""{title} • Teddy Nana • English
+Read Etsy/{slug}.pdf first. This is the customer workbook.
+Etsy    Attach only the two PDFs in Etsy. See Listing.txt and Gallery for sales assets.
+KDP    Use Submission.txt and the two production PDFs inside KDP.
+Promotion    Cover, sample and outreach drafts. The sample is for discovery.
+Source    Private text, artwork and production scripts. Do not distribute this ZIP to customers.
+
+Review before release. Price suggestions are untested. No listing, ISBN, proof order or external outreach has been completed. The artwork is AI-generated. Cover illustration resampled from 1086 pixels wide for print placement. Check detail on a physical proof. The age range is a design target. Younger readers may need help with percentages and following linked choices.
+
+To rebuild, keep the {role} folder name and directory structure. Edit story.txt with vertical bars separating illustration ID, title, story, A, B, question one, question two, cost and points A, cost and points B, explanation. In the source, positive costs reduce the balance. Edit the model and worked examples together if values change. Use Python 3, ReportLab, PyMuPDF, Barlow Condensed Bold and Inter Regular and Bold. Update font paths at the start of produce.py for your computer. Run produce.py on a copy. It overwrites output files.""")

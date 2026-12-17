@@ -1,0 +1,10 @@
+If You Were a Millionaire • Teddy Nana • English
+Read Etsy/If-You-Were-a-Millionaire.pdf first. This is the customer workbook.
+Etsy    Attach only the two PDFs in Etsy. See Listing.txt and Gallery for sales assets.
+KDP    Use Submission.txt and the two production PDFs inside KDP.
+Promotion    Cover, sample and outreach drafts. The sample is for discovery.
+Source    Private text, artwork and production scripts. Do not distribute this ZIP to customers.
+
+Review before release. Price suggestions are untested. No listing, ISBN, proof order or external outreach has been completed. The artwork is AI-generated. Cover illustration resampled from 1086 pixels wide for print placement. Check detail on a physical proof. The age range is a design target. Younger readers may need help with percentages and following linked choices.
+
+To rebuild, keep the Millionaire folder name and directory structure. Edit story.txt with vertical bars separating illustration ID, title, story, A, B, question one, question two, cost and points A, cost and points B, explanation. In the source, positive costs reduce the balance. Edit the model and worked examples together if values change. Use Python 3, ReportLab, PyMuPDF, Barlow Condensed Bold and Inter Regular and Bold. Update font paths at the start of produce.py for your computer. Run produce.py on a copy. It overwrites output files.
