@@ -12,7 +12,7 @@ imported and treated as the source of truth. The harness then:
   1. recomputes the route table and compares it with the shipped PDF,
   2. checks the outcome guide against the per-day data (values and stars),
   3. checks hand-written narrative numbers that depend on the data,
-  4. sweeps EVERY route exactly (2^30, via per-link-group DP) and reports
+  4. sweeps EVERY route exactly (2^30, via state-merging DP) and reports
      which pure strategies and how many routes meet both win conditions,
   5. checks printed page numbers and day-page cross-references.
 
@@ -61,7 +61,6 @@ class Book:
             self._step = lambda n, b, x: m.value(n, b, x)
             self._sim = lambda r: m.sim(''.join(map(str, r)))
             self.bill = lambda n: 1000 if n % 5 == 0 else 0
-            self.reserve = lambda r: 0
             # Board: "Finish with more cash than you started with and earn
             # at least 40 trust points."  (prose only, CEO p.2)
             self.win = lambda cash, pts: cash > 10000 and pts >= 40
@@ -83,100 +82,101 @@ class Book:
                 # Day 1 moves 400 (A) or 300 (B) into the reserve; the
                 # final total adds it back (p.38 "Add Day 30 spendable cash
                 # and the Day 1 reserve").
-                self.reserve = lambda r: 400 if r[0] == 0 else 300
-                self.win_text = 'cash + reserve >= {} units and impact >= {}'
+                # Locked savings, deposit and break rule (P2); constants
+                # come from the model, the logic below is re-implemented.
+                self.savings = (m.RESERVE, m.RETURN, m.FEE, m.DEPOSIT,
+                                m.DEPOSIT_DAY, m.REFUND_DAY)
+                self.win_text = 'cash + reserve + return >= {} units and impact >= {}'
             else:
                 self.start = 240
                 self.bill = lambda n: 0
-                self.reserve = lambda r: 0
                 self.win_text = 'credits >= {} and voice >= {}'
             # Win targets live in the model (since P1).
             T = m.TARGET
             self.win = lambda cash, pts: cash >= T[0] and pts >= T[1]
             self.win_text = self.win_text.format(*T)
             self.money_fmt = lambda v: f'{v:,}'
+        self.savings = getattr(self, 'savings', None)
         assert len(self.D) == 30, f'{name}: expected 30 days, got {len(self.D)}'
 
     def step(self, n, b, x):
         return self._step(n, b, x)
 
-    def run(self, route):
-        """Harness's own simulation: list of (spendable, points) per day."""
-        x, cash, pts, out = {}, self.start, 0, []
+    def advance(self, n, b, x, st):
+        """One day: st = (spendable, points, reserve, savings broken)."""
+        cash, pts, res, broke = st
+        v, s = self.step(n, b, x)
+        cash += v - self.bill(n)
+        pts += s
+        if self.savings:
+            R, _, fee, dep, dday, rday = self.savings
+            if n == 1:
+                res = R[b]
+            if n == dday:
+                cash -= dep
+            if n == rday:
+                cash += dep
+            if cash < 0 and not broke:
+                cash, res, broke = cash + res - fee, 0, True
+        return cash, pts, res, broke
+
+    def final_of(self, st):
+        cash, pts, res, broke = st
+        ret = 0 if broke or not self.savings else res * self.savings[1] // 100
+        return cash + res + ret, pts
+
+    def play(self, route):
+        """Harness's own simulation: full state after each day."""
+        x, st, out = {}, (self.start, 0, 0, False), []
         for n, b in enumerate(route, 1):
             x[n] = b
-            v, s = self.step(n, b, x)
-            cash += v - self.bill(n)
-            pts += s
-            out.append((cash, pts))
+            st = self.advance(n, b, x, st)
+            out.append(st)
         return out
 
+    def run(self, route):
+        return [st[:2] for st in self.play(route)]
+
     def final(self, route):
-        cash, pts = self.run(route)[-1]
-        return cash + self.reserve(route), pts
-
-    # Groups of days whose outcomes interact: each link pair, plus singles.
-    def groups(self):
-        later = set(self.links.values())
-        gs = []
-        for n in range(1, 31):
-            if n in later:
-                continue
-            gs.append((n, self.links[n]) if n in self.links else (n,))
-        return gs
-
-    def group_options(self, g):
-        """[(choices, cash contribution to FINAL total, points)]"""
-        opts = []
-        for combo in product((0, 1), repeat=len(g)):
-            x, cash, pts = {}, 0, 0
-            for day, b in zip(g, combo):
-                x[day] = b
-                v, s = self.step(day, b, x)
-                cash += v
-                pts += s
-            if 1 in g and self.reserve([0]) != self.reserve([1]):
-                cash += self.reserve([combo[g.index(1)]])
-            opts.append((dict(zip(g, combo)), cash, pts))
-        return opts
+        return self.final_of(self.play(route)[-1])
 
 
 # ------------------------------------------------------------- sweeps
-def sweep(book, fixed=None):
-    """Exact distribution of (final total, points) over all 2^30 routes."""
+def explore(book, fixed=None):
+    """Exact walk over all 2^30 routes, merging identical states.
+
+    A state is (spendable, points, reserve, broken, open link choices,
+    Day-1 choice). Handles path-dependent rules (the Millionaire deposit and
+    savings break) as well as linked days. Returns (final states with counts,
+    lowest spendable balance after each day).
+    """
     fixed = fixed or {}
-    bills = sum(book.bill(n) for n in range(1, 31))
-    dist = {(book.start - bills, 0): 1}
-    for g in book.groups():
-        opts = [o for o in book.group_options(g)
-                if all(o[0].get(d, v) == v for d, v in fixed.items())]
-        nd = defaultdict(int)
-        for (c, p), k in dist.items():
-            for _, dc, dp in opts:
-                nd[(c + dc, p + dp)] += k
-        dist = nd
-    return dist
-
-
-def min_spendable(book):
-    """Exact worst-case spendable balance at the end of each day."""
-    worst = []
+    states = {(book.start, 0, 0, False, (), None): 1}
+    lows = []
     for n in range(1, 31):
-        total = book.start - sum(book.bill(i) for i in range(1, n + 1))
-        for g in book.groups():
-            g_in = tuple(d for d in g if d <= n)
-            if not g_in:
-                continue
-            vals = []
-            for combo in product((0, 1), repeat=len(g_in)):
-                x, c = {}, 0
-                for d, b in zip(g_in, combo):
-                    x[d] = b
-                    c += book.step(d, b, x)[0]
-                vals.append(c)
-            total += min(vals)
-        worst.append(total)
-    return worst
+        nxt = defaultdict(int)
+        for (c, p, res, br, xs, d1), k in states.items():
+            x = dict(xs)
+            for b in (0, 1):
+                if fixed.get(n, b) != b:
+                    continue
+                x2 = {**x, n: b}
+                c2, p2, res2, br2 = book.advance(n, b, x2, (c, p, res, br))
+                open_ = tuple(sorted((d, v) for d, v in x2.items()
+                                     if d in book.links and book.links[d] > n))
+                nxt[(c2, p2, res2, br2, open_, b if n == 1 else d1)] += k
+        states = nxt
+        lows.append(min(st[0] for st in states))
+    return states, lows
+
+
+def sweep(book, fixed=None):
+    """Exact distribution of (final total, points) over all routes."""
+    states, _ = explore(book, fixed)
+    dist = defaultdict(int)
+    for st, k in states.items():
+        dist[book.final_of(st[:4])] += k
+    return dist
 
 
 def greedy(book, key):
@@ -354,14 +354,27 @@ def verify(book, R):
     R.check(not book.win(*pmax),
             f'points-max route misses the money target: best {book.points_name} {pmax[1]} '
             f'with {book.money_fmt(pmax[0])}')
-    worst = min_spendable(book)
-    R.info(f'worst-case spendable balance over all routes: {book.money_fmt(min(worst))} '
-           f'(day {worst.index(min(worst)) + 1})')
-    if book.name == 'Millionaire':
-        a, b = sweep(book, {1: 0}), sweep(book, {1: 1})
-        R.check(set(a) != set(b),
-                'Day-1 reserve choice changes reachable final outcomes '
-                f'({"identical" if set(a) == set(b) else "different"} outcome sets)')
+    states, lows = explore(book)
+    R.check(min(lows) >= 0, f'spendable cash never stays below zero: lowest '
+            f'{book.money_fmt(min(lows))} (day {lows.index(min(lows)) + 1})')
+    if book.savings:
+        n = defaultdict(int)
+        for st, k in states.items():
+            n[(st[5], st[3])] += k
+        half = 2 ** 29
+        a_br, b_br = n[(0, True)], n[(1, True)]
+        R.info(f'savings broken: {100 * a_br / half:.1f}% of Day-1 A routes, '
+               f'{100 * b_br / half:.1f}% of Day-1 B routes')
+        # For the same Days 2-30, A beats B unless A's savings break (B with
+        # 100 more spendable breaks only on a subset of those routes).
+        R.check(0 < a_br - b_br < half,
+                f'Day-1 choice is a real trade-off: A ends ahead on '
+                f'{100 * (half - a_br) / half:.1f}% of routes, B ahead on '
+                f'{100 * (a_br - b_br) / half:.1f}%')
+        wa = sum(k for st, k in states.items() if st[5] == 0 and book.win(*book.final_of(st[:4])))
+        wb = sum(k for st, k in states.items() if st[5] == 1 and book.win(*book.final_of(st[:4])))
+        R.check(wa > 0 and wb > 0, f'both Day-1 choices can still win: A {100 * wa / half:.1f}% '
+                f'of its routes, B {100 * wb / half:.1f}%')
 
     # 5. Page numbers and cross-references ------------------------------
     R.head(f'{book.name}: page numbers and cross-references')

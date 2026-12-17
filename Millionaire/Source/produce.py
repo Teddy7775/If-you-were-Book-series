@@ -58,14 +58,14 @@ icon(0,56,304,98);t(335,'Teddy Nana',23,'S',194);p(249,lead,14);t(123,'YOUR NAME
 notes(2,'THE STORY',pick('The last light on the pier','The islands are listening'),[
 ('The invitation',pick('Luz pushes a ticket through the dusty brass slot. It says “Admit one.” Her grandmother kept it from the last night the Harbor Light showed a film. The owner will lease the building for one season. You have 30 decision days to make it count.','Your aide Sami puts a worn map of Lumera on the table. A coffee stain covers West Reef. “That happens a lot,” the delegate wrote on the back. “People forget we’re here.” Your first month in office starts now.')),
 ('Your authority',pick('You have $1 million in fictional cash, no debt and no other assets. You can give, spend or earn money. You cannot borrow. The cinema belongs to its owner, even after you help fix it.','In this fictional republic, the Assembly makes laws. Its 21 delegates need 11 yes votes for a bill. You lead the administration, negotiate and spend only within the approved programs. Courts can stop rules.')),
-('The challenge',pick(f'Finish with at least ${TARGET[0]*1000:,} in total cash including your reserve and {TARGET[1]} impact points. Impact is a made-up score for benefits to the community. You can succeed at one goal and miss the other.',f'Keep at least {TARGET[0]} of your 240 public credits for the next month. Earn at least {TARGET[1]} voice points for participation and transparency. These points are invented for this story. No credits may be used personally.')),
-('Inside the story',pick('The prices, agreements and sales are invented. Results are fixed so you can check your work. The game leaves out taxes, interest and changing asset values. Nothing here requires you to spend or invest real money.','Both choices each day are authorized under Lumera’s fictional charter. Other officials retain their powers. Procedures here do not describe any real country. You can question the scores if you can explain your reasons.')),
+('The challenge',pick(f'Finish with at least ${TARGET[0]*1000:,} in total cash, counting your reserve and any savings return, and {TARGET[1]} impact points. Impact is a made-up score for benefits to the community. You can succeed at one goal and miss the other.',f'Keep at least {TARGET[0]} of your 240 public credits for the next month. Earn at least {TARGET[1]} voice points for participation and transparency. These points are invented for this story. No credits may be used personally.')),
+('Inside the story',pick('The prices, agreements and sales are invented. Results are fixed so you can check your work. The game leaves out taxes, loans and changing asset values. The only interest is the return on your locked savings. Nothing here requires you to spend or invest real money.','Both choices each day are authorized under Lumera’s fictional charter. Other officials retain their powers. Procedures here do not describe any real country. You can question the scores if you can explain your reasons.')),
 ('Your tools','Use a pencil and scratch paper. A calculator is optional. Try one day at a time or six sessions of five days. In pairs, switch between decision maker and fact checker each day.')])
 notes(3,'RULES','Make a call, then check it',[
-('01    /    Open the ledger',pick('Start with 1,000 cash units and 0 impact. One unit equals $1,000. Write all ledger numbers in units. Day 1 moves money into a protected reserve. Keep it separate until page 38.','Start with 240 credits and 0 voice. All costs are in public budget credits. There are no new credits this month. Take each cost out of the remaining budget.')),
+('01    /    Open the ledger',pick('Start with 1,000 cash units and 0 impact. One unit equals $1,000. Write all ledger numbers in units. Day 1 moves money into locked savings that pay 10% at the end. Keep it separate until page 38.','Start with 240 credits and 0 voice. All costs are in public budget credits. There are no new credits this month. Take each cost out of the remaining budget.')),
 ('02    /    Choose once per day','On pages 5–34, use the story and prices to compare A and B. Commit to one option. Write your reasoning and try the number or evidence question before checking the guide.'),
 ('03    /    Look up your result','Use pages 41–50. Add the signed change to your running balance. A minus means subtract. Add points separately. Stars mean you must check a previous choice. Use the outcome only once.'),
-('04    /    Finish the row',pick('On Days 5, 10, 15, 20, 25 and 30, subtract another 10 units for staff and utilities. These regular bills are separate from daily deals. Copy both totals into the next day.','Record the updated budget and voice totals. On every fifth day, pause and check the last five rows. No extra payment is due.')),
+('04    /    Finish the row',pick('On Days 5, 10, 15, 20, 25 and 30, subtract another 10 units for staff and utilities. On Day 20 also pay a 350-unit deposit; it comes back on Day 30. If spendable cash drops below zero, break your savings: add the reserve back, pay 20 and lose the return.','Record the updated budget and voice totals. On every fifth day, pause and check the last five rows. No extra payment is due.')),
 ('05    /    Defend your choices','Use the ledger on pages 35–37. Finish your report on pages 38–40. Three sample routes are on page 51. Look up terms on page 52. Try a second route by copying just the ledger headings onto fresh paper.')])
 notes(4,'PRACTICE','A round that does not count',[
 ('Start here',pick('A club has 100 units of cash, worth $100,000. It sets aside 30 units. It still owns 100 total, but only 70 can be spent.','You have 20 practice credits. A council plans two hearings. A room costs 3 credits per hearing. A radio link for both meetings costs 4 extra credits in total.')),
@@ -80,11 +80,11 @@ for n,(ico,a,b,u,v,h,q,*_) in enumerate(D,1):
  t(354,'MY CALL     [    ]  A       [    ]  B',15,'B');t(355,'GUIDE   /   p. '+str(41+(n-1)//3),11,'S',436)
  for k,(lab,question) in enumerate([('CHECK THE FACTS',h),('YOUR REASONING',q)]):
   y=320-122*k;t(y,lab,11,'S');assert p(y-21,question,11.5)>y-62,n;lines(y-71,2,25)
- t(76,'Ledger p. %d     /     '%(35+(n-1)//10)+('Remember the 10-unit bill.' if M and not n%5 else 'Record your new balance and points.'),10,'S');end()
+ t(76,'Ledger p. %d     /     '%(35+(n-1)//10)+({20:'Pay the 10-unit bill and the 350-unit deposit.',30:'Add back the 350-unit deposit, then pay the 10-unit bill.'}.get(n,'Remember the 10-unit bill.') if M and not n%5 else 'Record your new balance and points.'),10,'S');end()
 for z in range(3):
  start(35+z,'LEDGER','Days %d–%d'%(1+10*z,10+10*z))
  t(615,('Starting balance    '+pick('1,000 units and 0 impact','240 credits and 0 voice')) if not z else 'Carry forward both totals from the last row on page '+str(34+z)+'.',12,'S')
- p(582,pick('Balance = previous balance + signed change − bill. Use thousands of dollars. Set aside on Day 1 and keep protected until the end.','Balance = previous budget + signed change. Use public credits. In the last column, name a group affected by today’s choice.'),11)
+ p(582,pick('Balance = previous balance + signed change − bill. Use thousands of dollars. The Day 20 deposit goes in the bill column. Add it back on Day 30.','Balance = previous budget + signed change. Use public credits. In the last column, name a group affected by today’s choice.'),11)
  head=pick(['Day','A / B','Change','Bill','Balance','Points','Impact'],['Day','A / B','Change','Balance','Points','Voice','Group'])
  X=[54,95,151,228,306,391,463,558];box(54,501,504,32)
  for x,l in zip(X,head):t(512,l,10,'S',x+4,W)
@@ -92,12 +92,12 @@ for z in range(3):
   y=501-37*(j+1);n=z*10+j+1
   if not n%5:box(54,y,504,37,G)
   t(y+13,str(n),11,'S',60)
-  if M:t(y+13,'10' if not n%5 else '0',11,'R',239)
+  if M:t(y+13,{20:'10 + 350'}.get(n,'10') if not n%5 else '0',11,'R',239)
   box(54,y,504,.5,'#888888')
  for x in X:box(x,131,.5,370,'#888888')
  t(92,'Points = today’s gain. '+score+' = running total. Check the shaded rows.',10,'S');end()
 for i,(h,qs) in enumerate([
-('Your final report',[pick('Add Day 30 spendable cash and the Day 1 reserve. Multiply by $1,000.','Subtract your final balance from 240. How many credits did you spend?'),pick(f'Compare total cash with ${TARGET[0]*1000:,} and impact with {TARGET[1]}. Did you meet both goals?',f'Compare credits left with {TARGET[0]} and voice with {TARGET[1]}. Did you meet both goals?'),'Which two linked days surprised you? Record both amounts.','Who benefited most from your choices? Give one example.']),
+('Your final report',[pick('Add Day 30 spendable cash, your reserve and its 10% return (none if you broke your savings). Multiply by $1,000.','Subtract your final balance from 240. How many credits did you spend?'),pick(f'Compare total cash with ${TARGET[0]*1000:,} and impact with {TARGET[1]}. Did you meet both goals?',f'Compare credits left with {TARGET[0]} and voice with {TARGET[1]}. Did you meet both goals?'),'Which two linked days surprised you? Record both amounts.','Who benefited most from your choices? Give one example.']),
 ('Change one decision',[pick('Change your Day 3 choice. Recalculate the repair on Day 16.','Change your Day 2 decision. Recalculate your Day 11 replacement cost.'),'How does the new route affect your final balance and points?','Would a different group benefit from the change? Explain.','Set one new goal for a second playthrough. How will you measure it?']),
 (pick('Your closing pitch','Address the republic'),[pick('Open with the story of a person who came to the cinema.','Address the West Reef delegate. What did you hear?'),'Explain one choice with two numbers from your ledger.','Name a mistake. What will you change next time?',pick('Ask the community to support one specific future project.','Make one promise within your authority. Say who will check your work.')])]):
  start(i+38,'FINAL CHALLENGE',h)
@@ -114,10 +114,10 @@ for r in range(10):
    if n in links.values() and not (M and n==21 and k):text+=' *'
    box(54+k*254,y-49,246,32,G);t(y-38,text,11,'S',66+k*254)
   assert p(y-72,d[9],11.5)>y-146,n
-  if M and not n%5:t(y-146,'Now pay the 10-unit bill.',10,'S')
+  if M and not n%5:t(y-146,{20:'Now pay the 10-unit bill and the 350-unit deposit.',30:'Add back the 350-unit deposit, then pay the 10-unit bill.'}.get(n,'Now pay the 10-unit bill.'),10,'S')
  t(79,'* Adjust the base value using the earlier choice before entering it in the ledger.',10,'S');end()
 start(51,'ROUTE CHECK','Three possible routes')
-p(611,'Each pair shows the balance and points after that day. Alternating means A on odd days and B on even days. '+pick('These balances exclude the reserve.','Compare your results with the goals on page 2.'),12)
+p(611,'Each pair shows the balance and points after that day. Alternating means A on odd days and B on even days. '+pick('These balances leave out the reserve, unless the savings were broken and it came back.','Compare your results with the goals on page 2.'),12)
 for i,(x,h) in enumerate(zip([54,149,288,417],['Day','Always A','Always B','Alternating'])):
  t(538,h,13,'S',x)
  for j in range(6):
@@ -128,7 +128,11 @@ lines(487,6,38)
 routes=dict(zip(['Always A','Always B','Alternating'],[[0]*30,[1]*30,[0,1]*15]))
 fin={k:final_total(r) for k,r in routes.items()};won=[k for k,r in routes.items() if wins(r)]
 (ca,pa),(cb,pb),(cc,pc)=fin.values();ra=run(routes['Always A'])[-1][0]
-if M:summary=f'Always A ends with {ra} + 400 = {ca} units, or ${ca*1000:,}. Always B ends with ${cb*1000:,}. Alternating ends with ${cc*1000:,}. Which of these three meets both targets?'
+if M:
+ sm,_,sres,sbroke=play(routes['Always A'])[-1]
+ bday=next(i for i,q in enumerate(play(routes['Always A']),1) if q[3]) if sbroke else 0
+ parts=f'ends with {sm} + {sres} reserve + {sres*RETURN//100} return = {ca} units' if not sbroke else f'has to break its savings on Day {bday} and ends with {ca} units'
+ summary=f'Always A {parts}, or ${ca*1000:,}. Always B ends with ${cb*1000:,}. Alternating ends with ${cc*1000:,}. Which of these three meets both targets?'
 else:
  assert ca<TARGET[0]<cb and pb<TARGET[1]<pa,'President route summary wording assumes A is low on credits and B low on voice'
  summary=f'Always A earns {pa} voice points but keeps just {ca} credits. Always B saves {cb} credits but earns {pb} voice points. Alternating keeps {cc} and earns {pc}. Which hits both targets?'
@@ -138,7 +142,7 @@ else:verdict='None of these three '+('clears both.' if M else 'meets both goals.
 p(247,summary,12)
 p(141,verdict,11);end()
 notes(52,'REFERENCE','Words to take with you',pick([
-('Reserve','Money you set aside for a future purpose. In this game it belongs to you throughout, even while unavailable for spending.'),
+('Reserve','Money you set aside for a future purpose. Here it sits in locked savings: it earns 10% if you leave it alone, but using it early costs a fee.'),
 ('Net worth','The value of what you own minus what you owe. Cash is just one asset. This game counts only cash at the end, after equipment is settled.'),
 ('Cash flow','Money moving in and out. A payment can arrive before you deliver a service. Gift cards are one example.'),
 ('Opportunity cost','The best alternative you give up. A larger donation could mean less available for restoring the next film.'),
