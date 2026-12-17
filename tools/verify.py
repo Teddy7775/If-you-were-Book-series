@@ -20,6 +20,7 @@ Exit code is 0 only if every check passes.
 """
 import importlib.util
 import re
+import subprocess
 import sys
 from collections import defaultdict
 from itertools import product
@@ -29,6 +30,7 @@ import pymupdf
 
 ROOT = Path(__file__).resolve().parents[1]
 MINUS = '\u2212'
+STYLE_BASE = '4b8767d'  # last commit before the human-style rewrite of the notes
 
 
 # ----------------------------------------------------------------- loading
@@ -57,6 +59,7 @@ class Book:
             self.start = 10000
             self.points_name = 'trust'
             self.pdf = ROOT / 'CEO/Amazon-KDP/Interior.pdf'
+            self.src = ROOT / 'CEO/Source/decisions.txt'
             self.etsy = ROOT / 'CEO/Etsy/If-You-Were-the-CEO.pdf'
             self._step = lambda n, b, x: m.value(n, b, x)
             self._sim = lambda r: m.sim(''.join(map(str, r)))
@@ -73,6 +76,7 @@ class Book:
             self.links = dict(m.links)
             self.points_name = 'impact' if m.M else 'voice'
             self.pdf = ROOT / name / 'KDP/Interior.pdf'
+            self.src = ROOT / name / 'Source/story.txt'
             self.etsy = ROOT / name / 'Etsy' / (
                 'If-You-Were-a-Millionaire.pdf' if m.M else 'If-You-Were-the-President.pdf')
             self._step = lambda n, b, x: (lambda v, s: (-v, s))(*m.delta(n, b, x))
@@ -215,21 +219,40 @@ def footer_number(page):
 
 
 def parse_outcomes(doc, book):
-    """{(day, 'A'|'B'): (cash change as signed int, points, starred)}"""
+    """Read the worded outcome boxes.
+    {(day, 'A'|'B'): (cash change as signed int, points, linked)}
+    'linked' is True when the box says to check the note (an earlier choice
+    changes the amount)."""
     out = {}
     for printed in range(41, 51):
-        lines = page_text(doc, printed).splitlines()
+        lines = [ln.strip() for ln in page_text(doc, printed).splitlines()]
         day = None
-        for ln in lines:
-            m = re.match(r'DAY (\d\d)\s', ln)
+        for i, ln in enumerate(lines):
+            m = re.match(r'Day (\d+): ', ln)
             if m:
                 day = int(m.group(1))
                 continue
-            m = re.match(r'([AB])\s+([+' + MINUS + r'])\$?([\d,]+)\s+/\s+\+(\d+) \w+( \*)?$', ln)
-            if m and day:
-                sign = -1 if m.group(2) == MINUS else 1
-                out[(day, m.group(1))] = (sign * int(m.group(3).replace(',', '')),
-                                          int(m.group(4)), bool(m.group(5)))
+            m = re.match(r'If you chose ([AB]),$', ln)
+            if not (m and day):
+                continue
+            amt, pts = lines[i + 1], lines[i + 2]
+            linked = i + 3 < len(lines) and lines[i + 3] == 'Check the note below first.'
+            a = re.match(r'you (spend|take in|move) \$?([\d,]+)', amt)
+            if a:
+                v = int(a.group(2).replace(',', ''))
+                v = v if a.group(1) == 'take in' else -v
+            elif amt.endswith('stays the same.'):
+                v = 0
+            else:
+                continue
+            p = re.match(r'You gain (\d+) ', pts)
+            if p:
+                pv = int(p.group(1))
+            elif pts.endswith('stays the same.'):
+                pv = 0
+            else:
+                continue
+            out[(day, m.group(1))] = (v, pv, linked)
     return out
 
 
@@ -285,13 +308,13 @@ def verify(book, R):
                 bad_star.append(f'Day {n}{L}: star={got[2]} but linked={varies}')
     R.check(not bad_val, 'every printed A/B value equals the source data' +
             (': ' + '; '.join(bad_val) if bad_val else ''))
-    R.check(not bad_star, 'stars (*) appear exactly on options the model adjusts' +
+    R.check(not bad_star, '"check the note" appears exactly on options the model adjusts' +
             (': ' + '; '.join(bad_star) if bad_star else ''))
 
     # 2. Route table vs model -------------------------------------------
     R.head(f'{book.name}: route table (printed p. 51) vs model')
     text = page_text(doc, 51)
-    cells = re.findall(r'^\$?([\d,]+)\s+/\s+(\d+)$', text, re.M)
+    cells = re.findall(r'^\$?([\d,]+), (\d+) \w+$', text, re.M)
     cells = [(int(a.replace(',', '')), int(b)) for a, b in cells]
     want = []
     for r in ([0] * 30, [1] * 30, [0, 1] * 15):
@@ -311,7 +334,7 @@ def verify(book, R):
         a5 = [book.step(n, 0, {})[0] for n in range(1, 6)]
         R.check(f'pays ${-a5[0]:,}, ${-a5[1]:,}, ${-a5[2]:,}, ${-a5[3]:,} and ${-a5[4]:,}' in flat
                 and f'leaves ${book.run([0]*30)[4][0]:,}' in flat
-                and f'= {book.run([0]*30)[4][1]}.' in flat,
+                and f'to {book.run([0]*30)[4][1]}.' in flat,
                 'worked all-A example (Days 1-5) matches data')
     else:
         R.check(claimed == winners,
@@ -400,12 +423,12 @@ def verify(book, R):
     bad = []
     for n in range(1, 31):
         t = page_text(doc, n + 4)
-        m = re.search(r'(?:RESULTS|GUIDE)\s+/\s+p\. (\d+)', t)
-        if not m or f'DAY {n:02d}' not in page_text(doc, int(m.group(1))):
+        m = re.search(r'Result on page (\d+)', t)
+        if not m or f'Day {n}: ' not in page_text(doc, int(m.group(1))):
             bad.append(f'Day {n} -> p.{m and m.group(1)}')
-        m = re.search(r'Ledger p\. (\d+)', t)
+        m = re.search(r'Ledger on page (\d+)', t)
         lp = page_text(doc, int(m.group(1))) if m else ''
-        rng = re.search(r'Days (\d+)\D(\d+)', lp)
+        rng = re.search(r'Days (\d+) to (\d+)', lp)
         if not rng or not int(rng.group(1)) <= n <= int(rng.group(2)):
             bad.append(f'Day {n} ledger -> p.{m and m.group(1)}')
     R.check(not bad, 'each day page\'s guide and ledger reference lands on the right page'
@@ -414,6 +437,36 @@ def verify(book, R):
     R.check(etsy.page_count == doc.page_count,
             f'Etsy edition PDF page index = printed page (Etsy {etsy.page_count} pages, '
             f'interior {doc.page_count}; cover adds {etsy.page_count - doc.page_count})')
+    # Human-style pass ---------------------------------------------------
+    R.head(f'{book.name}: human style')
+    marks = {'spaced slash': r'\s/\s', 'checkbox': r'\[\s*\]', 'minus sign': MINUS,
+             'star marker': r'\*', 'times sign': '\u00d7', 'equals sign': '=', 'en dash': '\u2013',
+             'em dash': '\u2014', 'semicolon': ';'}
+    hits = []
+    for i in range(doc.page_count):
+        txt = doc[i].get_text().replace('Ages 10\u201317', '')  # age band is P7
+        for k, pat in marks.items():
+            if re.search(pat, txt):
+                hits.append(f'p.{i + 1} {k}')
+    R.check(not hits, 'no machine-style symbols left in the interior'
+            + (': ' + ', '.join(hits[:8]) if hits else ''))
+    caps = [i + 1 for i in range(doc.page_count)
+            if any(len(ln) > 12 and ln.isupper() and ' ' in ln for ln in doc[i].get_text().splitlines()[:3])]
+    R.check(not caps or caps == [1], f'running heads are in sentence or title case (all-caps on pages {caps})')
+    rel = book.src.relative_to(ROOT).as_posix()
+    old = subprocess.run(['git', '-C', str(ROOT), 'show', f'{STYLE_BASE}:{rel}'],
+                         capture_output=True, text=True).stdout.splitlines()
+    nf = 8 if book.name == 'CEO' else 9
+    num = re.compile(r'\d+(?:,\d{3})*(?:\.\d+)?')
+    new_nums = []
+    for n, (o, d) in enumerate(zip(old, book.D), 1):
+        allowed = {x.replace(',', '') for x in num.findall(o)}
+        extra = [x for x in num.findall(d[nf]) if x.replace(',', '') not in allowed]
+        if extra:
+            new_nums.append(f'Day {n}: {extra}')
+    R.check(len(old) == 30 and not new_nums,
+            f'rewritten notes add no number absent from the pre-rewrite day ({STYLE_BASE})'
+            + (': ' + '; '.join(new_nums) if new_nums else ''))
     refs = sum(len(re.findall(r'\bp(?:age|ages|\.)\s*\d+', d.get_text())) for d in doc)
     R.info(f'{refs} internal page references in the interior (full resolution is P6)')
 
