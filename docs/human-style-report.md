@@ -69,5 +69,6 @@ for each book, and the Millionaire/President day-page footer bug).
    formats, not machine style. Seller-only notes are internal. The ages and
    page numbers in listings are changed in P7 and P6.
 4. **Outcome guide length.** Entries still sit three to a page on a fixed
-   grid. With the worded boxes, the tallest entries come within about 10 pt
-   of their slot, so P9's reflow has little room to pack more days on a page.
+   grid. The worded boxes take three or four lines where the old format took
+   one, which makes four days per page the realistic target for P9's reflow,
+   not five or six (not yet measured).
