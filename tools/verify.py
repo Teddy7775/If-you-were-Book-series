@@ -542,6 +542,94 @@ def verify(book, R):
     cover = book.etsy.with_name(book.etsy.stem + '-Cover.pdf')
     R.check(cover.exists() and pymupdf.open(cover).page_count == 1,
             f'the color cover ships as its own one-page file ({cover.name})')
+    # P10: final-gate checks ------------------------------------------
+    R.head(f'{book.name}: final gate (P10)')
+    k = 8 if book.name == 'CEO' else 9
+    notes = {n: ' '.join(book.D[n - 1][k].split()) for n in range(1, 31)}
+
+    def money(v):  # how the book writes an amount of v model units
+        v = abs(v)
+        if book.name == 'CEO':
+            return [f'${v:,}']
+        if book.mod.M:
+            return [f'${v * 1000:,}', f'{v} units']
+        return [str(v)]
+
+    def says(note, v):
+        return any(re.search(re.escape(t) + r'(?![\d,])', note) for t in money(v))
+
+    # every linked option's note states the adjustment or the adjusted amount
+    bad = []
+    for early, late in book.links.items():
+        for b in (0, 1):
+            vals = {x: book.step(late, b, {early: x})[0] for x in (0, 1)}
+            if vals[0] == vals[1]:
+                continue
+            diff = vals[1] - vals[0]
+            if not (says(notes[late], diff) or all(says(notes[late], v) for v in vals.values())):
+                bad.append(f'Day {late}{"AB"[b]} (after Day {early}: {vals[0]} or {vals[1]})')
+    R.check(not bad, 'every linked note states the model adjustment on every day it applies'
+            + (': ' + ', '.join(bad) if bad else ''))
+    # day-to-day references in the notes are exactly the model links
+    pairs = {frozenset(p) for p in book.links.items()}
+    bad = []
+    for n, note in notes.items():
+        for x in {int(x) for x in re.findall(r'Days? (\d+)', note)} - {n}:
+            if frozenset((n, x)) not in pairs:
+                bad.append(f'Day {n} note names Day {x}')
+    for n in {d for p in pairs for d in p}:
+        partner = next(d for p in pairs if n in p for d in p if d != n)
+        if f'Day {partner}' not in notes[n]:
+            bad.append(f'Day {n} note never names its linked Day {partner}')
+    R.check(not bad, f'day references in the notes match the {len(pairs)} linked pairs both ways'
+            + (': ' + ', '.join(bad) if bad else ''))
+    # sentences elsewhere that tie two days together must name a linked pair
+    other = [page_text(doc, i) for i in range(1, doc.page_count + 1)
+             if not head_of(doc, i).startswith(('Outcome guide', 'Day '))]
+    other += [g[i].get_text() for i in range(2)]
+    bad, seen = [], 0
+    for txt in other:
+        for sent in re.split(r'(?<=[.?!])\s', ' '.join(txt.split())):
+            ds = [int(x) for x in re.findall(r'\b(\d+)\b', ' '.join(re.findall(r'Days? \d+(?:(?:,| and| or) \d+)*', sent)))]
+            if len(set(ds)) == 2 and re.search(r'[Rr]ecalculat|[Cc]onnect|together|changes?|linked', sent):
+                seen += 1
+                if frozenset(ds) not in pairs:
+                    bad.append(sent[:70])
+    R.check(not bad, f'{seen} sentences outside the guide that link two days name a real linked pair'
+            + (': ' + ' | '.join(bad) if bad else ''))
+    if book.gates:
+        bad = [f'Day {d}' for d, (th, bonus) in book.gates.items()
+               if not (re.search(rf'\b{th}\b', notes[d]) and f'${bonus:,}' in notes[d])]
+        R.check(not bad, 'each trust gate\'s threshold and bonus are stated on its day '
+                + ', '.join(f'(Day {d}: {th} trust, ${b:,})' for d, (th, b) in sorted(book.gates.items()))
+                + (': missing on ' + ', '.join(bad) if bad else ''))
+    # glossary terms are used in the book outside the glossary page
+    wp = pages_with(doc, 'Reference')[0]
+    heads = [sp['text'] for bl in doc[wp - 1].get_text('dict')['blocks'] for ln in bl.get('lines', [])
+             for sp in ln['spans'] if 17 < sp['size'] < 20]
+    rest = ' '.join(page_text(doc, i) for i in range(1, doc.page_count + 1) if i != wp).lower()
+    rest = ' '.join(rest.split())
+    terms = [t.strip() for h in heads for t in re.split(r',| and ', h) if t.strip()]
+    unused = [t for t in terms if t.lower().rstrip('s') not in rest]  # 'variable costs' matches 'variable cost'
+    R.check(len(terms) >= 5 and not unused, f'every glossary term ({len(terms)}) is used outside the glossary'
+            + (': unused ' + ', '.join(unused) if unused else ''))
+    # mechanics the game uses are explained on the rules page
+    mech = {'CEO': ['trust', 'bill', 'ledger', 'outcome guide', 'Days 20 and 29'],
+            'Millionaire': ['savings', 'impact', 'bill', 'deposit', 'break your savings', 'fee', 'units'],
+            'President': ['credits', 'voice', 'ledger', 'guide']}[book.name if book.name == 'CEO' else
+                                                                ('Millionaire' if book.mod.M else 'President')]
+    rules = ' '.join(page_text(doc, 3).split())
+    R.check(all(m in rules for m in mech), f'rules page explains every mechanic: {", ".join(mech)}'
+            + (': missing ' + ', '.join(m for m in mech if m not in rules) if not all(m in rules for m in mech) else ''))
+    # AI-content disclosure present and current in both store packages
+    kdp = next(folder.glob('*/Submission.txt')).read_text(encoding='utf-8')
+    etsy_txt = (folder / 'Etsy/Listing.txt').read_text(encoding='utf-8')
+    R.check(re.search(r'AI|generated', kdp) and 'Kling' in kdp and 'cover' in kdp,
+            'KDP disclosure covers AI text and images and names the cover redraw')
+    R.check(bool(re.search(r'[Gg]enerative AI', etsy_txt)), 'Etsy listing carries the AI disclosure')
+    R.check(all(f.exists() for f in (book.etsy, book.etsy.with_name(book.etsy.stem + '-Cover.pdf'), guide,
+                                     book.pdf, folder / ('Amazon-KDP' if book.name == 'CEO' else 'KDP') / 'Wrap.pdf')),
+            'every deliverable PDF exists (KDP interior and wrap, Etsy book, cover and teacher pack)')
     # Human-style pass ---------------------------------------------------
     R.head(f'{book.name}: human style')
     marks = {'spaced slash': r'\s/\s', 'checkbox': r'\[\s*\]', 'minus sign': MINUS,

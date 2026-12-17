@@ -65,14 +65,14 @@ spot(4,57,181,98);spot(5,179,181,98);p(255,f'Your board sets two goals. Finish w
 p(132,'This is a fictional simulation. No real money, purchases or online accounts are needed. Use a pencil, scratch paper and an optional calculator. Play alone or take turns as CEO.',10);end()
 info(3,'How to play','Start with $10,000',[
 ('1. Open your books','You start with $10,000 and no trust points. The days are on pages 5 to 34, and your ledger is on pages 35 to 37, so keep a finger there. The board report and your pitch are on pages 38 to 40.'),
-('2. Decide before you peek','Each day brings two offers, and each one is its own deal. Pick A or B before you look anything up. Jot down why, and have a go at the questions. Count only the costs and sales the page gives you. If it says forty people come, forty people come.'),
+('2. Decide before you peek','Each day brings two offers, and each one is its own deal. Pick A or B before you look anything up. Jot down why, and have a go at the questions. Count only the costs and sales the page gives you. If it says forty people come, forty people come. The offer you turn down is your opportunity cost.'),
 ('3. See what happened','Look up the day in the outcome guide on pages 44 to 49 and copy the result into your ledger. A few days depend on something you chose earlier. When they do, the guide tells you exactly what to change. Once a result is in your ledger, leave it there.'),
 ('4. Pay the bills','Every fifth day, after the result, pay $1,000 for staff and power. That bill is on top of any rent or helpers you chose that day. Then carry your closing cash and trust to the next row.'),
 ('5. Play again','Trust points are made up for this game. You can’t spend them, but on Days 20 and 29 a high trust score brings in extra cash. When you finish, compare your route with page 50. A second ledger on pages 41 to 43 lets you play again, and page 51 compares your two routes.')])
 info(4,'Practice only','The lemonade rehearsal',[
 ('Try the numbers','Imagine a practice stand sells 20 cups at $3 each. The ingredients cost $1 per cup. The stand also pays $15 for a table. What is left?'),
-('Count the money coming in','Twenty cups at $3 each bring in $60. The ingredients cost $1 a cup, so $20 in all. Take away the ingredients and the $15 table, and $25 is left.'),
-('Check the break-even point','Each cup leaves $2 before the table fee. Seven cups leave $14, which is short. Eight leave $16, enough to cover the $15. You must sell whole cups, so round up.'),
+('Count the money coming in','Twenty cups at $3 each bring in $60. The ingredients are a variable cost of $1 a cup, so $20 in all. Take away the ingredients and the $15 table, a fixed cost, and $25 is left.'),
+('Check the break-even point','Each cup leaves $2 before the table fee. That $2 is its contribution per unit. Seven cups leave $14, which is short. Eight leave $16, enough to cover the $15. You must sell whole cups, so round up.'),
 ('Practice a billing day','Suppose your last balance was $9,000 and 6 trust. Today you gain $25 and 2 trust. It’s a bill day, so add the $25 and then pay $1,000. You finish with $8,025 and 8 trust.'),
 ('Now reset','Leave the practice stand behind. Your opening balance is $10,000 and 0 trust. For an extra challenge, solve each day without a calculator and explain what would make you change your mind.')])
 icons=[0,4,1,8,2,3,5,3,8,3,4,5,2,4,5,3,1,8,6,4,3,4,6,1,7,8,6,2,7,0]
