@@ -70,3 +70,12 @@ Ages 9 to 13 are roughly US grades 4 to 8, so the prose fits. President reads ha
 1. **Millionaire percent days (8, 9 and 27).** Add a one-line hint to each question, such as "25% is one quarter, so the fee is a quarter of sales." The decision stays the same and the math becomes reachable at 9 or 10. Each is a single sentence in the question field, with no change to values.
 2. **President vocabulary.** Add "Unanimous" to the glossary page in place of a weaker entry. The page holds five entries, so it would be a swap, not an addition. Or gloss the words inline on Days 24, 26 and 29.
 3. **CEO top end.** Leave it. The book is honest about being arithmetic-light, and the band now tops out at 13, not 17.
+
+## Follow-up fixes (approved 17 Dec 2026)
+
+- Millionaire Days 8, 9 and 27: each first question now ends with a one-line hint. For example: "Hint: 25% is one quarter, so ask what number $12,000 is a quarter of." Day 9's hint reads "25% off means you pay three quarters of the price." Values and decisions are unchanged.
+- President: each hard word is explained where the reader first meets it, instead of in the glossary.
+  - Day 14: "compulsory, meaning the court says you must do it"
+  - Day 26: "proportionally, so each island gets the same share of what it ordered"
+  - Day 28: "an itemized bulletin that lists every promise one by one"
+  - Day 29: "calls it unanimous, as if every delegate had voted yes"
