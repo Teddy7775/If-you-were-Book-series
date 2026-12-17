@@ -3,6 +3,14 @@ from pathlib import Path
 M=Path(__file__).resolve().parents[1].name=='Millionaire'
 D=[l.split('|') for l in Path(__file__).with_name('story.txt').read_text().splitlines()]
 links={3:16,2:21,19:24,6:28} if M else {2:11,5:15,12:22,18:27}
+# Win conditions: (money target, points target). Final money for Millionaire
+# is spendable cash plus the Day 1 reserve (400 for A, 300 for B).
+TARGET=(850,50) if M else (95,60)
+def final_total(route):
+ m,s=run(route)[-1]
+ return m+((400 if route[0]==0 else 300) if M else 0),s
+def wins(route):
+ m,s=final_total(route);return m>=TARGET[0] and s>=TARGET[1]
 def delta(n,b,x):
  v,s=map(int,D[n-1][7+b].split(','))
  if M:

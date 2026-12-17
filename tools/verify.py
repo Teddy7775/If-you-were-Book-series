@@ -84,14 +84,16 @@ class Book:
                 # final total adds it back (p.38 "Add Day 30 spendable cash
                 # and the Day 1 reserve").
                 self.reserve = lambda r: 400 if r[0] == 0 else 300
-                self.win = lambda cash, pts: cash >= 850 and pts >= 50
-                self.win_text = 'cash + reserve >= 850 units and impact >= 50'
+                self.win_text = 'cash + reserve >= {} units and impact >= {}'
             else:
                 self.start = 240
                 self.bill = lambda n: 0
                 self.reserve = lambda r: 0
-                self.win = lambda cash, pts: cash >= 95 and pts >= 60
-                self.win_text = 'credits >= 95 and voice >= 60'
+                self.win_text = 'credits >= {} and voice >= {}'
+            # Win targets live in the model (since P1).
+            T = m.TARGET
+            self.win = lambda cash, pts: cash >= T[0] and pts >= T[1]
+            self.win_text = self.win_text.format(*T)
             self.money_fmt = lambda v: f'{v:,}'
         assert len(self.D) == 30, f'{name}: expected 30 days, got {len(self.D)}'
 
@@ -249,6 +251,12 @@ def verify(book, R):
     R.head(f'{book.name}: data and model')
     R.check(all(len(d) == len(book.D[0]) for d in book.D),
             f'30 days, {len(book.D[0])} fields each')
+    if book.name != 'CEO':
+        same = all((ROOT / 'Millionaire/Source' / f).read_bytes() ==
+                   (ROOT / 'President/Source' / f).read_bytes() for f in ('model.py', 'produce.py'))
+        R.check(same, 'Millionaire and President share byte-identical model.py and produce.py')
+        r0 = [0, 1] * 15
+        R.check(book.final(r0) == book.mod.final_total(r0), 'harness final total matches model.final_total()')
     for label, r in [('Always A', [0] * 30), ('Always B', [1] * 30), ('Alternating', [0, 1] * 15)]:
         R.check(book.run(r) == book._sim(r),
                 f'harness simulation matches the book\'s own model ({label})')

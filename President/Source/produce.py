@@ -58,7 +58,7 @@ icon(0,56,304,98);t(335,'Teddy Nana',23,'S',194);p(249,lead,14);t(123,'YOUR NAME
 notes(2,'THE STORY',pick('The last light on the pier','The islands are listening'),[
 ('The invitation',pick('Luz pushes a ticket through the dusty brass slot. It says “Admit one.” Her grandmother kept it from the last night the Harbor Light showed a film. The owner will lease the building for one season. You have 30 decision days to make it count.','Your aide Sami puts a worn map of Lumera on the table. A coffee stain covers West Reef. “That happens a lot,” the delegate wrote on the back. “People forget we’re here.” Your first month in office starts now.')),
 ('Your authority',pick('You have $1 million in fictional cash, no debt and no other assets. You can give, spend or earn money. You cannot borrow. The cinema belongs to its owner, even after you help fix it.','In this fictional republic, the Assembly makes laws. Its 21 delegates need 11 yes votes for a bill. You lead the administration, negotiate and spend only within the approved programs. Courts can stop rules.')),
-('The challenge',pick('Finish with at least $850,000 in total cash including your reserve and 50 impact points. Impact is a made-up score for benefits to the community. You can succeed at one goal and miss the other.','Keep at least 95 of your 240 public credits for the next month. Earn at least 60 voice points for participation and transparency. These points are invented for this story. No credits may be used personally.')),
+('The challenge',pick(f'Finish with at least ${TARGET[0]*1000:,} in total cash including your reserve and {TARGET[1]} impact points. Impact is a made-up score for benefits to the community. You can succeed at one goal and miss the other.',f'Keep at least {TARGET[0]} of your 240 public credits for the next month. Earn at least {TARGET[1]} voice points for participation and transparency. These points are invented for this story. No credits may be used personally.')),
 ('Inside the story',pick('The prices, agreements and sales are invented. Results are fixed so you can check your work. The game leaves out taxes, interest and changing asset values. Nothing here requires you to spend or invest real money.','Both choices each day are authorized under Lumera’s fictional charter. Other officials retain their powers. Procedures here do not describe any real country. You can question the scores if you can explain your reasons.')),
 ('Your tools','Use a pencil and scratch paper. A calculator is optional. Try one day at a time or six sessions of five days. In pairs, switch between decision maker and fact checker each day.')])
 notes(3,'RULES','Make a call, then check it',[
@@ -97,7 +97,7 @@ for z in range(3):
  for x in X:box(x,131,.5,370,'#888888')
  t(92,'Points = today’s gain. '+score+' = running total. Check the shaded rows.',10,'S');end()
 for i,(h,qs) in enumerate([
-('Your final report',[pick('Add Day 30 spendable cash and the Day 1 reserve. Multiply by $1,000.','Subtract your final balance from 240. How many credits did you spend?'),pick('Compare total cash with $850,000 and impact with 50. Did you meet both goals?','Compare credits left with 95 and voice with 60. Did you meet both goals?'),'Which two linked days surprised you? Record both amounts.','Who benefited most from your choices? Give one example.']),
+('Your final report',[pick('Add Day 30 spendable cash and the Day 1 reserve. Multiply by $1,000.','Subtract your final balance from 240. How many credits did you spend?'),pick(f'Compare total cash with ${TARGET[0]*1000:,} and impact with {TARGET[1]}. Did you meet both goals?',f'Compare credits left with {TARGET[0]} and voice with {TARGET[1]}. Did you meet both goals?'),'Which two linked days surprised you? Record both amounts.','Who benefited most from your choices? Give one example.']),
 ('Change one decision',[pick('Change your Day 3 choice. Recalculate the repair on Day 16.','Change your Day 2 decision. Recalculate your Day 11 replacement cost.'),'How does the new route affect your final balance and points?','Would a different group benefit from the change? Explain.','Set one new goal for a second playthrough. How will you measure it?']),
 (pick('Your closing pitch','Address the republic'),[pick('Open with the story of a person who came to the cinema.','Address the West Reef delegate. What did you hear?'),'Explain one choice with two numbers from your ledger.','Name a mistake. What will you change next time?',pick('Ask the community to support one specific future project.','Make one promise within your authority. Say who will check your work.')])]):
  start(i+38,'FINAL CHALLENGE',h)
@@ -125,8 +125,18 @@ for i,(x,h) in enumerate(zip([54,149,288,417],['Day','Always A','Always B','Alte
   if i:m,s=run([[0]*30,[1]*30,[0,1]*15][i-1])[n-1];v=f'{m}  /  {s}'
   t(500-38*j,v,12,'R',x)
 lines(487,6,38)
-p(247,pick('Always A ends with 472 + 400 = 872 units, or $872,000. Always B ends with $892,000. Alternating ends with $847,000. Which of these three meets both targets?','Always A earns 81 voice points but keeps just 61 credits. Always B saves 140 credits but earns 45 voice points. Alternating keeps 100 and earns 63. Which hits both targets?'),12)
-p(141,pick('Always B clears both. Other routes can also succeed. Check Days 16, 21, 24 and 28 if the totals differ.','Alternating meets both goals. Many other routes can succeed. Check Days 11, 15, 22 and 27 if the totals differ.'),11);end()
+routes=dict(zip(['Always A','Always B','Alternating'],[[0]*30,[1]*30,[0,1]*15]))
+fin={k:final_total(r) for k,r in routes.items()};won=[k for k,r in routes.items() if wins(r)]
+(ca,pa),(cb,pb),(cc,pc)=fin.values();ra=run(routes['Always A'])[-1][0]
+if M:summary=f'Always A ends with {ra} + 400 = {ca} units, or ${ca*1000:,}. Always B ends with ${cb*1000:,}. Alternating ends with ${cc*1000:,}. Which of these three meets both targets?'
+else:
+ assert ca<TARGET[0]<cb and pb<TARGET[1]<pa,'President route summary wording assumes A is low on credits and B low on voice'
+ summary=f'Always A earns {pa} voice points but keeps just {ca} credits. Always B saves {cb} credits but earns {pb} voice points. Alternating keeps {cc} and earns {pc}. Which hits both targets?'
+days=sorted(links.values());check='Check Days '+', '.join(map(str,days[:-1]))+f' and {days[-1]} if the totals differ.'
+if won:verdict=' and '.join(won)+(' clears both.' if M else ' meets both goals.')+' Other routes can also succeed. '+check
+else:verdict='None of these three '+('clears both.' if M else 'meets both goals.')+' Some routes that mix A and B do. '+check
+p(247,summary,12)
+p(141,verdict,11);end()
 notes(52,'REFERENCE','Words to take with you',pick([
 ('Reserve','Money you set aside for a future purpose. In this game it belongs to you throughout, even while unavailable for spending.'),
 ('Net worth','The value of what you own minus what you owe. Cash is just one asset. This game counts only cash at the end, after equipment is settled.'),
