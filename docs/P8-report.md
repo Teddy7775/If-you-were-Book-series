@@ -1,7 +1,9 @@
-# P8: cover and interior art (ART_STYLE = match-interior), in progress
+# P8: cover and interior art (ART_STYLE = match-interior)
 
-Status: **not finalized.** The covers are unchanged. P8 asks for a contact
-sheet before anything is finalized; it's in `docs/P8-contact-sheet.png`.
+Status: **done.** All three covers now use pen-and-ink art with colour on the
+characters, matching the engraving-style interior. Final wraps are in
+`docs/P8-final-covers.png`. The original paintings are kept in
+`docs/P8-originals/` so the change can be undone.
 
 ## What I tried: restyle in code (`tools/inkstyle.py`, needs `opencv-python-headless`)
 
@@ -42,4 +44,24 @@ C. **Leave the covers and accept the mismatch.** Many KDP activity books pair a 
   - Saved as `P8-candidates/ceo-ink-spot-colour.jpg` (2496x1664, about 365 dpi in the cover slot). Mock-up: `P8-ceo-cover-mock.png`.
 - **Millionaire and President: both variants failed.** The model copied the original painting instead of colouring the line art, so the style change was lost.
 
-No cover file has been replaced yet.
+**Round 3: colour the round-1 line art, with a face guide and the CEO result as style reference** (4 credits; 16 spent in total).
+- **Millionaire and President: both variants passed.** The model coloured the line art instead of copying the painting.
+  - Skin tones match the originals (sampled on the Millionaire leads: boy 128/63/32 vs original 133/61/27; girl 167/94/53 vs 176/89/40).
+  - Hair, clothing, props and composition are unchanged.
+- **Variant 2 chosen for both.** It's closer to the original skin tones than variant 1, whose Millionaire girl came out lighter.
+
+**CEO fix, done in code with no credits.** The accepted CEO candidate still had the boy's face, ear, neck and forearm in paper white. Once the other two covers had fully coloured characters, that would have been the only uncoloured lead in the series.
+- I tinted those areas with a multiply blend, using seeded white regions plus a hand-placed mask for the hatched neck.
+- His glasses lenses are left white on purpose.
+- Weakness: the tint is flat, while the girl has the model's shading. It reads fine at cover size; up close the difference shows.
+
+## Wired in
+
+- `CEO/Source/print.jpg`, `Millionaire/Source/art.jpg` and `President/Source/art.jpg` are replaced. Each is resized to the original 2100x1400 (3:2), so the slot geometry is unchanged.
+- I rebuilt all three books: interior, wrap, Etsy edition, gallery and promotion front.
+- Millionaire and President also use `art.jpg` on one interior page (`produce.py` line 192), so that page now shows the new art as well. This is consistent, not a regression.
+- Harness: unchanged. The only failures are the 5 known P6 ones (Etsy cover offset ×3, footer numbers ×2).
+
+## Disclosure
+
+All three covers are now AI-generated art. The AI-content disclosure in both the KDP and Etsy listings stays as it is, and is now more clearly required.
