@@ -30,6 +30,7 @@ import pymupdf
 
 ROOT = Path(__file__).resolve().parents[1]
 MINUS = '\u2212'
+AGE_BAND = ('9', '13')
 STYLE_BASE = '4b8767d'  # last commit before the human-style rewrite of the notes
 
 
@@ -444,7 +445,7 @@ def verify(book, R):
              'em dash': '\u2014', 'semicolon': ';'}
     hits = []
     for i in range(doc.page_count):
-        txt = doc[i].get_text().replace('Ages 10\u201317', '')  # age band is P7
+        txt = doc[i].get_text().replace('Ages 9\u201313', '')  # the age band keeps its en dash
         for k, pat in marks.items():
             if re.search(pat, txt):
                 hits.append(f'p.{i + 1} {k}')
@@ -467,6 +468,25 @@ def verify(book, R):
     R.check(len(old) == 30 and not new_nums,
             f'rewritten notes add no number absent from the pre-rewrite day ({STYLE_BASE})'
             + (': ' + '; '.join(new_nums) if new_nums else ''))
+    # Age band (P7) ------------------------------------------------------
+    folder = book.pdf.parent.parent
+    texts = {p.relative_to(ROOT).as_posix(): p.read_text(encoding='utf-8')
+             for p in folder.rglob('*.txt') if 'Source' not in p.parts}
+    texts['Etsy PDF (cover and interior)'] = ''.join(pg.get_text() for pg in pymupdf.open(book.etsy))
+    texts['KDP wrap'] = ''.join(pg.get_text() for pg in pymupdf.open(
+        folder / ('Amazon-KDP' if book.name == 'CEO' else 'KDP') / 'Wrap.pdf'))
+    found, wrong = 0, []
+    for k, txt in texts.items():
+        flat = ' '.join(txt.split())
+        for m in re.finditer(r'\b[Aa]ges?\s+(\d+)\s*(?:\u2013|-|to)\s*(\d+)', flat):
+            found += 1
+            if (m.group(1), m.group(2)) != AGE_BAND:
+                wrong.append(f'{k}: {m.group(0)}')
+        if re.search(r'\bteens?\b|young adult', flat, re.I):
+            wrong.append(f'{k}: teen or young-adult wording')
+    R.check(found > 0 and not wrong, f'age band is {AGE_BAND[0]} to {AGE_BAND[1]} everywhere '
+            f'({found} mentions across book, cover and package text)'
+            + (': ' + '; '.join(wrong[:6]) if wrong else ''))
     refs = sum(len(re.findall(r'\bp(?:age|ages|\.)\s*\d+', d.get_text())) for d in doc)
     R.info(f'{refs} internal page references in the interior (full resolution is P6)')
 

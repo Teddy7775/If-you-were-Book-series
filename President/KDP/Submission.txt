@@ -1,9 +1,9 @@
 PAPERBACK   /   https://kdp.amazon.com/
 Title    If You Were the President
-Subtitle    A 30-Day Leadership Challenge for Ages 10–17
+Subtitle    A 30-Day Leadership Challenge for Ages 9–13
 Author    Teddy Nana
 Language    English
-Intended ages    10–17
+Intended ages    9–13
 Suggested US test price    $14.99
 Category themes    Juvenile nonfiction, government, civics and leadership
 Choose relevant available categories for the marketplace and age band. Leave series details blank unless you have established a series record.
@@ -20,7 +20,7 @@ Each day presents two choices. Commit to one, check the evidence and record the 
 KEYWORD FIELDS
 civics for middle school students
 school government simulation
-leadership activities for teens
+leadership activities for kids
 public speaking and debate
 democracy role play
 social studies critical thinking

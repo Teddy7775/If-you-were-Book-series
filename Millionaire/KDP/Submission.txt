@@ -1,9 +1,9 @@
 PAPERBACK   /   https://kdp.amazon.com/
 Title    If You Were a Millionaire
-Subtitle    A 30-Day Money Challenge for Ages 10–17
+Subtitle    A 30-Day Money Challenge for Ages 9–13
 Author    Teddy Nana
 Language    English
-Intended ages    10–17
+Intended ages    9–13
 Suggested US test price    $14.99
 Category themes    Juvenile nonfiction, money management, mathematics and financial literacy
 Choose relevant available categories for the marketplace and age band. Leave series details blank unless you have established a series record.
@@ -18,9 +18,9 @@ Set aside a reserve, handle a leaky roof and decide how much of your fortune to 
 Each day presents two choices. Commit to one, check the evidence and record the result. Four early decisions change later costs. Includes a practice round, three ledger pages, explained outcomes, three worked routes and a final speaking challenge. Play independently or in pairs. All amounts and events are fictional.
 
 KEYWORD FIELDS
-financial literacy for middle school
+financial literacy for ages 9 to 13
 student money management practice
-real world math for teens
+real world math for kids
 family savings simulation
 budgeting activities for kids
 community cinema project

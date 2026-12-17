@@ -25,7 +25,7 @@ import os
 os.chdir(Path(__file__).resolve().parent)
 def pick(a,b):return a if M else b
 role=pick('Millionaire','President');title='If You Were '+pick('a ','the ')+role
-sub='A 30-Day '+pick('Money','Leadership')+' Challenge for Ages 10–17'
+sub='A 30-Day '+pick('Money','Leadership')+' Challenge for Ages 9–13'
 V=pick('#053C35','#102C5A');Y='#FFCA5D';T=pick('#92EDCE','#99E5FA')
 world=pick('The Harbor Light Cinema','The Republic of Lumera')
 score=pick('Impact','Voice')
@@ -192,9 +192,9 @@ for i,(h,b,num) in enumerate([(title,sub,0),(pick('How much will you protect?','
  c.drawImage('art.jpg',58,269,302,201,preserveAspectRatio=True)
  t(196,'30 daily decisions',23,'B',68,W);t(145,'Print and write',16,'S',68,T);t(109,'US Letter PDF',14,'S',68,T);c.save()
  a=fitz.open('panel.pdf');a[0].get_pixmap(matrix=fitz.Matrix(3,3)).save('../Etsy/Gallery/%02d.jpg'%(i+1),jpg_quality=92);a.close()
-tags=pick('money skills|money workbook|teen budgeting|financial literacy|cinema game|math enrichment|money simulation|homeschool math|money choices|percent practice|savings challenge|life skills teens|budget worksheet','civics workbook|leadership activity|student government|civic education|president activity|critical thinking|social studies|mock government|public speaking|homeschool civics|debate prompts|government lesson|classroom role play').split('|')
+tags=pick('money skills|money workbook|kids budgeting|financial literacy|cinema game|math enrichment|money simulation|homeschool math|money choices|percent practice|savings challenge|life skills for kids|budget worksheet','civics workbook|leadership activity|student government|civic education|president activity|critical thinking|social studies|mock government|public speaking|homeschool civics|debate prompts|government lesson|classroom role play').split('|')
 assert len(tags)==13 and all(len(x)<=20 for x in tags)
-keywords=pick('financial literacy for middle school|student money management practice|real world math for teens|family savings simulation|budgeting activities for kids|community cinema project|percentage word problems','civics for middle school students|school government simulation|leadership activities for teens|public speaking and debate|democracy role play|social studies critical thinking|student council classroom').replace('|','\n')
+keywords=pick('financial literacy for ages 9 to 13|student money management practice|real world math for kids|family savings simulation|budgeting activities for kids|community cinema project|percentage word problems','civics for middle school students|school government simulation|leadership activities for kids|public speaking and debate|democracy role play|social studies critical thinking|student council classroom').replace('|','\n')
 descr=lead+'\n\n'+pitch+'\n\n'+pick('Set aside a reserve, handle a leaky roof and decide how much of your fortune to use for the community. Track available cash and impact separately.','Lead Lumera, a fictional island republic with its own charter. Work with an Assembly, respect a court order and account for every public credit. The scenarios are nonpartisan and use invented institutions.')+'\n\nEach day presents two choices. Commit to one, check the evidence and record the result. Four early decisions change later costs. Includes a practice round, three ledger pages, explained outcomes, three worked routes and a final speaking challenge. Play independently or in pairs. All amounts and events are fictional.'
 def put(n,v):Path('../'+n).write_text(v,encoding='utf-8')
 put('KDP/Submission.txt',f"""PAPERBACK   /   https://kdp.amazon.com/
@@ -202,7 +202,7 @@ Title    {title}
 Subtitle    {sub}
 Author    Teddy Nana
 Language    English
-Intended ages    10–17
+Intended ages    9–13
 Suggested US test price    $14.99
 Category themes    {pick('Juvenile nonfiction, money management, mathematics and financial literacy','Juvenile nonfiction, government, civics and leadership')}
 Choose relevant available categories for the marketplace and age band. Leave series details blank unless you have established a series record.
@@ -221,7 +221,7 @@ https://kdp.amazon.com/en_US/help/topic/G201857950
 https://kdp.amazon.com/en_US/help/topic/G200672390
 """)
 put('Etsy/Listing.txt',f"""TITLE
-{title} | Printable {pick('Money Management','Civics and Leadership')} Simulation for Ages 10–17
+{title} | Printable {pick('Money Management','Civics and Leadership')} Simulation for Ages 9–13
 
 DESCRIPTION
 {descr}
@@ -235,7 +235,7 @@ Test price USD 9.99. Select instant digital download. Attach only {slug}.pdf and
 Tags
 """+'\n'.join(tags)+'\nhttps://www.etsy.com/legal/creativity/')
 put('Promotion/Pitches.txt',f"""LIBRARY OR BOOKSELLER
-Subject    {title} by Teddy Nana, an illustrated decision workbook for ages 10–17
+Subject    {title} by Teddy Nana, an illustrated decision workbook for ages 9–13
 
 Hello,
 
