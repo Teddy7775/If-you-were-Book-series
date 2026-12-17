@@ -118,7 +118,7 @@ for r in range(10):
   t(y,'DAY %02d    /    '%n+d[0],19,'B')
   for k in range(2):
    val,sco=map(int,d[6+k].replace('−','-').split(','));text='AB'[k]+'     '+('−' if val<0 else '+')+'$'+format(abs(val),',')+'     /     +'+str(sco)+' trust'
-   if n in [13,16,22,23,25] and (k==0 or n in [16,22]):text+=' *'
+   if len({value(n,k,{i:e for i in range(1,31)})[0] for e in (0,1)})>1:text+=' *'
    box(54+k*254,y-49,246,32,G);t(y-38,text,11,'S',66+k*254)
   assert p(y-71,d[8],11.5)>y-151,n
   if n%5==0:t(y-143,'Then pay the $1,000 bill.',10,'S')
@@ -132,7 +132,8 @@ for i,(x,h) in enumerate(zip([54,147,286,418],['Day','Always A','Always B','Alte
   if i:m,sco=sim(['0'*30,'1'*30,'01'*15][i-1])[n-1];v=f'${m:,}  /  {sco}'
   t(500-38*j,v,12,'R',x)
 lines(488,6,38)
-p(255,'For example, an all-A player pays $1,500, $120, $900, $60 and $180, then the $1,000 bill. That leaves $6,240. Trust is 0 + 2 + 0 + 1 + 2 = 5.',12)
+ex=[value(n,0,{}) for n in range(1,6)];assert all(v<=0 for v,_ in ex)
+p(255,'For example, an all-A player pays '+', '.join(f'${-v:,}' for v,_ in ex[:4])+f' and ${-ex[4][0]:,}, then the $1,000 bill. That leaves ${sim("0"*30)[4][0]:,}. Trust is '+' + '.join(str(t) for _,t in ex)+f' = {sim("0"*30)[4][1]}.',12)
 p(163,'If your route differs, recheck Days 13, 16, 22, 23 and 25 first, then the trust bonuses on Days 20 and 29. Look for all six bills. Trust you build early can turn into cash later.',12);end()
 info(52,'REFERENCE','Words from the shop',[
 ('Revenue and cost','Revenue is what sales bring in. A cost is what you spend to run the business. The opening $10,000 is starting money, not a sale.'),

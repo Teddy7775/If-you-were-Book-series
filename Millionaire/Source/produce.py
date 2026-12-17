@@ -111,7 +111,7 @@ for r in range(10):
   t(y,'DAY %02d    /    '%n+d[1],18,'B')
   for k in range(2):
    v,s=map(int,d[7+k].split(','));text='AB'[k]+'     '+('−' if v>0 else '+')+str(abs(v))+'     /     +'+str(s)+' '+score.lower()
-   if n in links.values() and not (M and n==21 and k):text+=' *'
+   if len({delta(n,k,{i:e for i in range(1,31)})[0] for e in (0,1)})>1:text+=' *'
    box(54+k*254,y-49,246,32,G);t(y-38,text,11,'S',66+k*254)
   assert p(y-72,d[9],11.5)>y-146,n
   if M and not n%5:t(y-146,{20:'Now pay the 10-unit bill and the 350-unit deposit.',30:'Add back the 350-unit deposit, then pay the 10-unit bill.'}.get(n,'Now pay the 10-unit bill.'),10,'S')
@@ -134,8 +134,7 @@ if M:
  parts=f'ends with {sm} + {sres} reserve + {sres*RETURN//100} return = {ca} units' if not sbroke else f'has to break its savings on Day {bday} and ends with {ca} units'
  summary=f'Always A {parts}, or ${ca*1000:,}. Always B ends with ${cb*1000:,}. Alternating ends with ${cc*1000:,}. Which of these three meets both targets?'
 else:
- assert ca<TARGET[0]<cb and pb<TARGET[1]<pa,'President route summary wording assumes A is low on credits and B low on voice'
- summary=f'Always A earns {pa} voice points but keeps just {ca} credits. Always B saves {cb} credits but earns {pb} voice points. Alternating keeps {cc} and earns {pc}. Which hits both targets?'
+ summary=f'Always A keeps {ca} credits and earns {pa} voice points. Always B keeps {cb} credits and earns {pb}. Alternating keeps {cc} and earns {pc}. Which hits both targets?'
 days=sorted(links.values());check='Check Days '+', '.join(map(str,days[:-1]))+f' and {days[-1]} if the totals differ.'
 if won:verdict=' and '.join(won)+(' clears both.' if M else ' meets both goals.')+' Other routes can also succeed. '+check
 else:verdict='None of these three '+('clears both.' if M else 'meets both goals.')+' Some routes that mix A and B do. '+check
