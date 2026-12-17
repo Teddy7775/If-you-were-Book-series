@@ -5,14 +5,14 @@ Title
 If You Were the CEO
 
 Subtitle
-A 30-Day Business Challenge for Ages 10–17
+A 30-Day Business Challenge for Ages 9–13
 
 Author
 Teddy Nana
 
 Language    English
 Primary market    Amazon.com for the suggested US test
-Audience    Ages 10–17. Select the corresponding available reading ages. This is a youth activity workbook with original scenarios and worked answers.
+Audience    Ages 9–13. Set the reading age range to 9 to 13. This is a youth activity workbook with original scenarios and worked answers.
 Series and edition    Leave blank for this standalone first release.
 Rights    Confirm the rights you hold and territories before choosing. No external rights clearance has been performed.
 
@@ -23,13 +23,13 @@ Keep your answer. On Day 25, a crowd of tournament finalists will find out wheth
 
 In If You Were the CEO, you and your teammate Jo turn an old print shop into a neighborhood arcade. A shipment arrives early. A customer posts a bad review. A rival opens next door. Every day brings two offers and one decision that belongs to you.
 
-Across 30 illustrated challenges, you’ll calculate ticket income, compare costs, test prices and keep a ledger. Track your cash and customer trust separately. Then use your results to deliver a 60-second pitch to the board.
+Across 30 illustrated challenges, you’ll calculate ticket income, compare costs, test prices and keep a ledger. Track your cash and customer trust, and see how trust you earn early can pay off in cash later. Then use your results to deliver a 60-second pitch to the board.
 
-Includes a practice round, three ledger pages, explained outcomes, three worked routes and a glossary. Play independently, compare decisions with a partner or try six sessions of five days each. For ages 10–17. All money and business events are fictional.
+Includes a practice round, two ledgers so you can play twice, a page to compare both routes, explained outcomes, three worked routes and a glossary. Play independently, compare decisions with a partner or try six sessions of five days each. For ages 9–13. All money and business events are fictional.
 
 SEVEN KEYWORD FIELDS
 entrepreneurship for middle school
-teen financial literacy activities
+financial literacy activities for kids
 classroom economics simulation
 real world math for homeschool
 young entrepreneur decision making
@@ -39,13 +39,13 @@ profit and loss practice
 Category search suggestions, subject to the live selector
 Juvenile Nonfiction / Business & Economics
 Juvenile Nonfiction / Mathematics / Arithmetic
-Young Adult Nonfiction / Business & Economics
+Juvenile Nonfiction / Activity Books
 Choose only relevant categories available for the selected age and marketplace.
 
 PRODUCTION
 Use the standard activity workbook flow. KDP generally excludes substantial activity books from the low-content category. Select a free KDP ISBN if offered and appropriate, or supply your own valid ISBN. Leave barcode placement to Amazon. The back has clear space for it.
 Black ink on white paper. 8.5 × 11 inches. No bleed for the interior. Matte cover suggested. 52 pages. Upload Interior.pdf as manuscript and Wrap.pdf as cover. The wrap includes bleed and a blank 0.117104-inch spine. Full size 17.367104 × 11.25 inches.
-AI disclosure    Yes for AI-generated text and images, including the cover and interior. Text was generated throughout. Multiple illustrations were generated. Tools were ChatGPT and OpenAI image generation. No translated content. Choose the editing level that reflects your actual final review.
+AI disclosure    Yes for AI-generated text and images, including the cover and interior. Text was generated throughout. Multiple illustrations were generated. Tools were ChatGPT and OpenAI image generation, and the cover art was redrawn with Kling AI. No translated content. Choose the editing level that reflects your actual final review.
 Try USD 14.99. Check the live cost, minimum price, territories and estimated royalties before committing. A print workbook is the intended format. Do not upload this layout as a reflowable Kindle book.
 Preview each page, especially 5, 35, 41 and 51, and the back barcode. Confirm text, image quality, margins and page sequence. Save a draft and request a proof. Review before publishing.
 
