@@ -2,10 +2,10 @@ IF YOU WERE THE CEO    /    TEDDY NANA
 First English edition • Seller kit • 17 December 2026
 
 01   READ
-Open Etsy/If-You-Were-the-CEO.pdf. The digital cover adds one PDF page before numbered page 1. The print interior starts with the title page. Review as author, check rights and account details, and confirm the byline. All numbers are fictional. The suggested prices are experiments.
+Open Etsy/If-You-Were-the-CEO.pdf. Its PDF page numbers match the printed page numbers, and it starts with the title page. The color cover is a separate file, Etsy/If-You-Were-the-CEO-Cover.pdf. Review as author, check rights and account details, and confirm the byline. All numbers are fictional. The suggested prices are experiments.
 
 02   ETSY
-Use Etsy/Listing.txt. Attach ONLY the two PDFs in Etsy. Gallery contains six listing photos. Review Etsy's current seller creativity rules, your role in designing the product and the disclosure before listing. Verify payouts and preview the digital listing. If you want one channel live first, prioritize the digital shop.
+Use Etsy/Listing.txt. Attach ONLY the three PDFs in Etsy: the book, its cover and the teaching pack. Gallery contains six listing photos. Review Etsy's current seller creativity rules, your role in designing the product and the disclosure before listing. Verify payouts and preview the digital listing. If you want one channel live first, prioritize the digital shop.
 
 03   AMAZON
 Use Amazon-KDP/Submission.txt. Only Interior.pdf and Wrap.pdf are production uploads. Review platform questions about AI-generated text and illustrations. Inspect the proof. Changes in trim, stock or page count require a new wrap.
@@ -14,7 +14,7 @@ Use Amazon-KDP/Submission.txt. Only Interior.pdf and Wrap.pdf are production upl
 Promotion includes a printable sample of the first two days, front cover, scripts and outreach pitches. These are optional marketing materials. The preview intentionally omits the answers. Neither store requires an email pitch for self-service listing.
 
 05   PRIVATE
-Keep the master ZIP and Source folder private. Source contains editable UTF-8 decisions separated by vertical bars, artwork, build scripts and arithmetic checks. For technical editing use Python 3 with reportlab and pymupdf. Update font paths in compose.py to locally installed Inter Regular and Bold and Barlow Condensed Bold. Run compose.py from Source in a duplicate folder to rebuild the PDFs and images. Review the listing copy manually after revisions. The cover uses the original 1536 × 1024 illustration resampled to 2100 × 1400 for print placement. Check fine detail on a paper proof.
+Keep the master ZIP and Source folder private. Source contains editable UTF-8 decisions separated by vertical bars, artwork, build scripts and arithmetic checks. For technical editing use Python 3 with reportlab and pymupdf. Update font paths in compose.py to locally installed Inter Regular and Bold and Barlow Condensed Bold. Run compose.py from Source in a duplicate folder to rebuild the PDFs and images. Review the listing copy manually after revisions. The cover illustration was redrawn with Kling AI at 2496 × 1664 and resampled to 2100 × 1400 for print placement. Check fine detail on a paper proof.
 
 STATUS
 No listings have been created or submitted. No ISBN has been assigned. No classroom trial, commercial demand test or physical proof has been completed.

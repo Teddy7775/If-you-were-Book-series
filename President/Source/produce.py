@@ -187,12 +187,13 @@ notes(WORDS,'Reference','Words to take with you',pick([
 c.save()
 f=fitz.open('front.pdf');d=fitz.open('../KDP/Interior.pdf');f.insert_pdf(d)
 slug=title.replace(' ','-')
-f.save('../Etsy/'+slug+'.pdf',garbage=4,deflate=True)
+d.save('../Etsy/'+slug+'.pdf',garbage=4,deflate=True)
+fitz.open('front.pdf').save('../Etsy/'+slug+'-Cover.pdf',garbage=4,deflate=True)
 f[0].get_pixmap(matrix=fitz.Matrix(2,2)).save('../Promotion/Cover.jpg',jpg_quality=95)
 q=fitz.open();q.insert_pdf(f,from_page=0,to_page=6);q.save('../Promotion/Three-Day-Preview.pdf',garbage=4,deflate=True)
 begin('guide')
 notes(1,'Teacher guide','Six sessions of five days',[
-('Setup','Give each learner the three replay sheets following this guide. Book pages 1 to 4 are practice and 5 to 34 are decisions. The two ledgers are on pages 35 to 37 and 41 to 43, and the report is on pages 38 to 40. Keep the key and sample routes separate until choices are marked.'),
+('Setup','Give each learner the three replay sheets following this guide. Book pages 1 to 4 are the opening and practice, and pages 5 to 34 hold the decisions. The two ledgers are on pages 35 to 37 and 41 to 43, and the report is on pages 38 to 40. Keep the key and sample routes separate until choices are marked.'),
 ('Session 1: Define the challenge',pick('Ask why a transfer to a reserve changes spending power but leaves ownership unchanged. Have learners label each amount in units and dollars.','Sketch a power map. Ask who votes on bills, who runs approved programs and who can stop a rule. Refer only to Lumera’s charter.')),
 ('Sessions 2 and 3: Test the evidence',pick('Use Days 8 and 9 to compare percentages with fixed amounts. Ask pairs to design a different discount with the same final bill.','Compare the cropped photograph on Day 7 with the petition on Day 10. What must be checked before making each decision?')),
 ('Sessions 4 and 5: Trace the effects',pick('Connect Days 19 and 24. Have one partner play a gift card holder. Explain what was paid earlier and why a seat is still owed.','Compare the original budget estimate and the revision on Day 21. Ask students to defend a headline using the base amount.')),
@@ -205,7 +206,7 @@ notes(2,'Teacher guide','Assess the reasoning',[
 ('Extension for older learners',pick('Raise the Day 16 repair from 35 to 45 units. The basic roof path becomes 48 plus 45, or 93 units, before the hall. The comprehensive path stays at 75. Ask how this changes the first decision.','Suppose a bill requires two thirds of all 21 votes. That is 14 votes. Day 29 would fall short by 3 votes. Discuss the advantages and costs of asking for broader agreement.') )])
 c.save()
 r=fitz.open('guide.pdf');r.insert_pdf(d,from_page=40,to_page=42);r.save('../Etsy/Teacher-Guide-and-Replay.pdf',garbage=4,deflate=True)
-for i,(h,b,num) in enumerate([(title,sub,0),(pick('How much will you protect?','Who gets a seat at the table?'),'Choose one of two paths before checking the result.',5),(pick('When the rain comes back','When the ferry breaks down'),'An earlier choice changes what you pay today.',pick(20,15)),('Keep your own ledger',pick('Track cash, regular bills and community impact.','Record the budget, voice points and affected groups.'),35),(pick('Make a closing pitch','Speak to the islands'),'Support your decision with two numbers.',40),('Two printable PDFs','A 53-page book with a 5-page teaching and replay pack',2)]):
+for i,(h,b,num) in enumerate([(title,sub,0),(pick('How much will you protect?','Who gets a seat at the table?'),'Choose one of two paths before checking the result.',5),(pick('When the rain comes back','When the ferry breaks down'),'An earlier choice changes what you pay today.',pick(20,15)),('Keep your own ledger',pick('Track cash, regular bills and community impact.','Record the budget, voice points and affected groups.'),35),(pick('Make a closing pitch','Speak to the islands'),'Support your decision with two numbers.',40),('Three printable PDFs','A 52-page book, a color cover and a 5-page teaching pack',2)]):
  begin('panel',800,640);box(0,0,800,640,V);t(560,h,39,'B',65,Y,685);t(517,b,17,'R',65,W,690)
  f[num].get_pixmap(matrix=fitz.Matrix(2,2)).save('page.png')
  box(408,51,326,420,T);c.drawImage('page.png',403,58,324,419)
@@ -246,12 +247,12 @@ put('Etsy/Listing.txt',f"""TITLE
 DESCRIPTION
 {descr}
 
-Two digital downloads for printing and writing by hand. The main book has 53 PDF pages including the color cover. The five-page teaching pack includes a two-page lesson and scoring guide plus three duplicate ledger pages for replay. Print US Letter at actual size. Skip PDF page 1 to save color ink. The numbered book pages start on PDF page 2. No interactive fields or physical shipment.
+Three digital downloads for printing and writing by hand. The main book has 52 pages, and every PDF page number matches the number printed on the page. The color cover is a separate one-page file, so you can skip it to save ink. The five-page teaching pack includes a two-page lesson and scoring guide plus three spare ledger pages for another player. Print US Letter at actual size. No interactive fields or physical shipment.
 
 One household or one educator may reproduce pages for their own learners. Please do not redistribute the files or sell copies. Text, layout and illustrations were created with generative AI.
 
 SELLER ONLY
-Test price USD 9.99. Select instant digital download. Attach only {slug}.pdf and Teacher-Guide-and-Replay.pdf. Use the six Gallery images in order. Check storefront thumbnail, category, AI disclosure, seller eligibility, shop policies and payment settings before publishing.
+Test price USD 9.99. Select instant digital download. Attach only {slug}.pdf, {slug}-Cover.pdf and Teacher-Guide-and-Replay.pdf. Use the six Gallery images in order. Check storefront thumbnail, category, AI disclosure, seller eligibility, shop policies and payment settings before publishing.
 Tags
 """+'\n'.join(tags)+'\nhttps://www.etsy.com/legal/creativity/')
 put('Promotion/Pitches.txt',f"""LIBRARY OR BOOKSELLER
@@ -281,12 +282,12 @@ SHORT PROMOTIONAL CAPTION
 
 The sample omits the outcome guide. Supply your live listing link when available. These are optional outreach drafts. No messages have been sent.""")
 put('START-HERE.txt',f"""{title} • Teddy Nana • English
-Read Etsy/{slug}.pdf first. This is the customer workbook.
-Etsy    Attach only the two PDFs in Etsy. See Listing.txt and Gallery for sales assets.
+Read Etsy/{slug}.pdf first. This is the customer workbook. Its PDF page numbers match the printed page numbers. The color cover is a separate file.
+Etsy    Attach only the three PDFs in Etsy: the book, its cover and the teacher guide. See Listing.txt and Gallery for sales assets.
 KDP    Use Submission.txt and the two production PDFs inside KDP.
 Promotion    Cover, sample and outreach drafts. The sample is for discovery.
 Source    Private text, artwork and production scripts. Do not distribute this ZIP to customers.
 
-Review before release. Price suggestions are untested. No listing, ISBN, proof order or external outreach has been completed. The artwork is AI-generated. Cover illustration resampled from 1086 pixels wide for print placement. Check detail on a physical proof. The age range is a design target. Younger readers may need help with percentages and following linked choices.
+Review before release. Price suggestions are untested. No listing, ISBN, proof order or external outreach has been completed. The artwork is AI-generated. The cover illustration was redrawn with Kling AI at 2496 pixels wide and resampled to 2100 for print placement. Check detail on a physical proof. The age range is a design target. Younger readers may need help with percentages and following linked choices.
 
 To rebuild, keep the {role} folder name and directory structure. Edit story.txt with vertical bars separating illustration ID, title, story, A, B, question one, question two, cost and points A, cost and points B, explanation. In the source, positive costs reduce the balance. Edit the model and worked examples together if values change. Use Python 3, ReportLab, PyMuPDF, Barlow Condensed Bold and Inter Regular and Bold. Update font paths at the start of produce.py for your computer. Run produce.py on a copy. It overwrites output files.""")

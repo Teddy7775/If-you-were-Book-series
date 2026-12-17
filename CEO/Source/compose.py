@@ -173,7 +173,8 @@ info(WORDS,'Reference','Words from the shop',[
 ('Opportunity cost','The value of the best alternative you give up. If you only have time for the party or the workshop, choosing the party costs you the chance to run the workshop.')])
 c.save()
 f=fitz.open('face.pdf');d=fitz.open('../Amazon-KDP/Interior.pdf');f.insert_pdf(d)
-f.save('../Etsy/If-You-Were-the-CEO.pdf',garbage=4,deflate=True)
+d.save('../Etsy/If-You-Were-the-CEO.pdf',garbage=4,deflate=True)
+fitz.open('face.pdf').save('../Etsy/If-You-Were-the-CEO-Cover.pdf',garbage=4,deflate=True)
 f[0].get_pixmap(matrix=fitz.Matrix(3,3)).save('../Promotion/Front.png')
 q=fitz.open();q.insert_pdf(f,from_page=0,to_page=5);q.save('../Promotion/Read-First-Two-Days.pdf',garbage=4,deflate=True)
 begin('guide')
@@ -191,7 +192,7 @@ info(2,'Family and classroom guide','Score the explanation',[
 ('Worked example: Days 15 and 23','With shipment A, training costs $200 and the shipment leaves $480, for $280 combined. The one-day helper costs $80 and the rush shipment leaves $320, for $240 combined. Training wins by $40 in this case. With pickup B the cheaper helper wins by $120.')])
 c.save()
 r=fitz.open('guide.pdf');r.insert_pdf(d,from_page=40,to_page=42);r.save('../Etsy/Teaching-Guide-and-Replay-Sheets.pdf',garbage=4,deflate=True)
-for i,(title,sub,num) in enumerate([('If You Were the CEO','A printable 30-day business challenge for ages 9 to 13',0),('Would you rent the whole shop?','Compare two leases. Decide before checking the outcome.',5),('A decision today changes Day 25','Earlier choices can change later costs and sales.',29),('Track cash and trust','Two ledgers, so you can play the month twice.',35),('Pitch your next move','Turn your final numbers into a 60-second presentation.',40),('Printable PDF bundle','A 53-page book with a 5-page teaching and replay pack',2)]):
+for i,(title,sub,num) in enumerate([('If You Were the CEO','A printable 30-day business challenge for ages 9 to 13',0),('Would you rent the whole shop?','Compare two leases. Decide before checking the outcome.',5),('A decision today changes Day 25','Earlier choices can change later costs and sales.',29),('Track cash and trust','Two ledgers, so you can play the month twice.',35),('Pitch your next move','Turn your final numbers into a 60-second presentation.',40),('Printable PDF bundle','A 52-page book, a color cover and a 5-page teaching pack',2)]):
  begin('slide',800,640);box(0,0,800,640,V);t(560,title,40,'B',65,Y,680);t(521,sub,17,'R',65,W,695)
  f[num].get_pixmap(matrix=fitz.Matrix(2,2)).save('page.png')
  box(410,52,326,420,T);c.drawImage('page.png',405,58,324,419)

@@ -266,6 +266,63 @@ def parse_outcomes(doc, book):
     return out
 
 
+# P6: every internal page reference, classified by the words around it.
+# Each rule: (pattern, allowed running heads). Rules are tried on the clause
+# holding the reference, then the words after it, then the whole sentence.
+REF_RULES = [
+    (r'answers', ('Outcome guide', 'Check your route', 'Route check')),
+    (r'[Ll]edgers?\b|last row|writing space', ('Daily ledger', 'Ledger')),
+    (r'outcome guide|[Ff]ind the day|Result on', ('Outcome guide',)),
+    (r'days are on|[Ee]ach day on|decisions', ('Day ',)),
+    (r'both routes|two routes', ('Two routes',)),
+    (r'compare your route|[Ss]ample routes', ('Check your route', 'Route check')),
+    (r'words|terms', ('Reference',)),
+    (r'report|pitch|separate until', ('Board report', 'Speaking challenge', 'Final challenge')),
+    (r'practice', ('Practice',)),
+    (r'goals on', ('The story',)),
+]
+FRONT = ('The story', 'How to play', 'Rules', 'Practice')
+REF_PAT = re.compile(r'pages? (\d+)(?:\s*(?:to|\u2013|-)\s*(\d+))?'
+                     r'((?:(?:,? and|, or page) \d+(?:\s*(?:to|\u2013|-)\s*\d+)?)*)')
+
+
+def head_of(doc, printed):
+    L = doc[printed - 1].get_text().splitlines()
+    return L[1].strip() if printed > 1 and len(L) > 1 else 'Title page'
+
+
+def resolve_refs(text, doc):
+    """[(snippet, problem or None)] for every page reference in text."""
+    flat = ' '.join(text.split())
+    out, prev = [], 0
+    for m in REF_PAT.finditer(flat):
+        dot = flat.rfind('. ', 0, m.start())
+        sent = max(dot + 2 if dot >= 0 else 0, prev)
+        pre, post = flat[sent:m.start()], flat[m.end():m.end() + 45]
+        prev = m.end()
+        ranges = [(int(m.group(1)), int(m.group(2) or m.group(1)))]
+        ranges += [(int(a), int(b or a)) for a, b in
+                   re.findall(r'(\d+)(?:\s*(?:to|\u2013|-)\s*(\d+))?', m.group(3) or '')]
+        snippet = (pre[-40:] + m.group(0)).strip()
+        if ranges[0][0] == 1:
+            allowed = ('Title page',) + FRONT
+        else:
+            # nearest clause first, then the rest of the sentence after the
+            # reference, then the whole sentence before it
+            clause = pre[pre.rfind(', ') + 2:] if ', ' in pre else pre
+            post = post.split('. ')[0]
+            allowed = next((h for ctx in (clause, post, pre) for pat, h in REF_RULES
+                            if re.search(pat, ctx)), None)
+        if not allowed:
+            out.append((snippet, 'cannot tell what this reference points to'))
+            continue
+        bad = [f'p.{n} is "{head_of(doc, n) if 1 <= n <= doc.page_count else "missing"}"'
+               for a, b in ranges for n in range(a, b + 1)
+               if not (1 <= n <= doc.page_count and head_of(doc, n).startswith(allowed))]
+        out.append((snippet, ', '.join(bad) or None))
+    return out
+
+
 # ------------------------------------------------------------- checks
 class Report:
     def __init__(self):
@@ -461,10 +518,30 @@ def verify(book, R):
     R.check(len(full) == 2, f'two complete ledger sets for Days 1 to 30: {sorted(sets)}')
     R.check(bool(pages_with(doc, 'Two routes')), 'a page compares the two routes')
     R.check(doc.page_count == 52, f'page count unchanged for spine and pricing: {doc.page_count}')
+    # P6: every page reference in the book, its teacher guide and its package text
+    folder = book.pdf.parent.parent
+    sources = {'interior p.%d' % (i + 1): doc[i].get_text() for i in range(doc.page_count)}
+    guide = next(folder.glob('Etsy/Teach*.pdf'))
+    g = pymupdf.open(guide)
+    sources.update({f'{guide.name} p.{i + 1}': g[i].get_text() for i in range(2)})
+    sources.update({p.relative_to(folder).as_posix(): p.read_text(encoding='utf-8')
+                    for p in folder.rglob('*.txt') if 'Source' not in p.parts})
+    total, wrong = 0, []
+    for where, txt in sources.items():
+        for snip, prob in resolve_refs(txt, doc):
+            total += 1
+            if prob:
+                wrong.append(f'{where}: "{snip}" -> {prob}')
+    R.check(total > 60 and not wrong, f'all {total} page references resolve to the right content'
+            + (': ' + ' | '.join(wrong[:6]) if wrong else ''))
     etsy = pymupdf.open(book.etsy)
-    R.check(etsy.page_count == doc.page_count,
-            f'Etsy edition PDF page index = printed page (Etsy {etsy.page_count} pages, '
-            f'interior {doc.page_count}; cover adds {etsy.page_count - doc.page_count})')
+    same = etsy.page_count == doc.page_count and all(
+        etsy[i].get_text() == doc[i].get_text() for i in range(doc.page_count))
+    R.check(same, f'Etsy edition PDF page index = printed page (Etsy {etsy.page_count} pages, '
+            f'interior {doc.page_count}, same text on every page)')
+    cover = book.etsy.with_name(book.etsy.stem + '-Cover.pdf')
+    R.check(cover.exists() and pymupdf.open(cover).page_count == 1,
+            f'the color cover ships as its own one-page file ({cover.name})')
     # Human-style pass ---------------------------------------------------
     R.head(f'{book.name}: human style')
     marks = {'spaced slash': r'\s/\s', 'checkbox': r'\[\s*\]', 'minus sign': MINUS,
@@ -499,7 +576,7 @@ def verify(book, R):
     folder = book.pdf.parent.parent
     texts = {p.relative_to(ROOT).as_posix(): p.read_text(encoding='utf-8')
              for p in folder.rglob('*.txt') if 'Source' not in p.parts}
-    texts['Etsy PDF (cover and interior)'] = ''.join(pg.get_text() for pg in pymupdf.open(book.etsy))
+    texts['Etsy PDF and cover'] = ''.join(pg.get_text() for f in (book.etsy, book.etsy.with_name(book.etsy.stem + '-Cover.pdf')) for pg in pymupdf.open(f))
     texts['KDP wrap'] = ''.join(pg.get_text() for pg in pymupdf.open(
         folder / ('Amazon-KDP' if book.name == 'CEO' else 'KDP') / 'Wrap.pdf'))
     found, wrong = 0, []
@@ -514,8 +591,6 @@ def verify(book, R):
     R.check(found > 0 and not wrong, f'age band is {AGE_BAND[0]} to {AGE_BAND[1]} everywhere '
             f'({found} mentions across book, cover and package text)'
             + (': ' + '; '.join(wrong[:6]) if wrong else ''))
-    refs = sum(len(re.findall(r'\bp(?:age|ages|\.)\s*\d+', d.get_text())) for d in doc)
-    R.info(f'{refs} internal page references in the interior (full resolution is P6)')
 
 
 def main(argv):
