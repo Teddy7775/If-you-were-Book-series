@@ -97,7 +97,7 @@ for z in range(3):
  for x in X:box(x,131,.5,370,'#888888')
  t(92,'Points = today’s gain. '+score+' = running total. Check the shaded rows.',10,'S');end()
 for i,(h,qs) in enumerate([
-('Your final report',[pick('Add Day 30 spendable cash, your reserve and its 10% return (none if you broke your savings). Multiply by $1,000.','Subtract your final balance from 240. How many credits did you spend?'),pick(f'Compare total cash with ${TARGET[0]*1000:,} and impact with {TARGET[1]}. Did you meet both goals?',f'Compare credits left with {TARGET[0]} and voice with {TARGET[1]}. Did you meet both goals?'),'Which two linked days surprised you? Record both amounts.','Who benefited most from your choices? Give one example.']),
+('Your final report',[pick('Add Day 30 spendable cash, your reserve and its 10% return (none if you broke your savings). Multiply by $1,000. You own no building or equipment by now, so this total is your net worth.','Subtract your final balance from 240. How many credits did you spend?'),pick(f'Compare total cash with ${TARGET[0]*1000:,} and impact with {TARGET[1]}. Did you meet both goals?',f'Compare credits left with {TARGET[0]} and voice with {TARGET[1]}. Did you meet both goals?'),'Which two linked days surprised you? Record both amounts.',pick('Your million got smaller, but spending is not the same as losing. Money for repairs, leases and gifts bought impact you can’t put in a bank. Which payment bought something that will last?','Who benefited most from your choices? Give one example.')]),
 ('Change one decision',[pick('Change your Day 3 choice. Recalculate the repair on Day 16.','Change your Day 2 decision. Recalculate your Day 11 replacement cost.'),'How does the new route affect your final balance and points?','Would a different group benefit from the change? Explain.','Set one new goal for a second playthrough. How will you measure it?']),
 (pick('Your closing pitch','Address the republic'),[pick('Open with the story of a person who came to the cinema.','Address the West Reef delegate. What did you hear?'),'Explain one choice with two numbers from your ledger.','Name a mistake. What will you change next time?',pick('Ask the community to support one specific future project.','Make one promise within your authority. Say who will check your work.')])]):
  start(i+38,'FINAL CHALLENGE',h)
@@ -143,7 +143,7 @@ p(247,summary,12)
 p(141,verdict,11);end()
 notes(52,'REFERENCE','Words to take with you',pick([
 ('Reserve','Money you set aside for a future purpose. Here it sits in locked savings: it earns 10% if you leave it alone, but using it early costs a fee.'),
-('Net worth','The value of what you own minus what you owe. Cash is just one asset. This game counts only cash at the end, after equipment is settled.'),
+('Net worth','The value of what you own minus what you owe. A building or a projector can count too. You only lease the cinema, and Day 28 settles the equipment, so on Day 30 your net worth is your total cash.'),
 ('Cash flow','Money moving in and out. A payment can arrive before you deliver a service. Gift cards are one example.'),
 ('Opportunity cost','The best alternative you give up. A larger donation could mean less available for restoring the next film.'),
 ('Break-even','A point where two choices cost the same, or where income just covers expenses. Check which comparison a question asks for.')],[
